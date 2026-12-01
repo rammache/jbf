@@ -20,6 +20,7 @@ import {
 import { api, ApiError } from "../../api";
 import { useAuth } from "../../context/AuthContext";
 import { useSettings } from "../../context/SettingsContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { AdminUser, StoreSettings } from "../../types";
 
 type SettingsTab = "profile" | "commerce" | "social" | "admins" | "security";
@@ -27,6 +28,7 @@ type SettingsTab = "profile" | "commerce" | "social" | "admins" | "security";
 export const AdminSettings: React.FC = () => {
   const { admin } = useAuth();
   const { settings, refreshSettings } = useSettings();
+  const { t, currencySymbol } = useLanguage();
 
   const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
   const [savingSettings, setSavingSettings] = useState(false);
@@ -117,11 +119,11 @@ export const AdminSettings: React.FC = () => {
       );
 
       if (res?.success) {
-        setSettingsSuccess("Store settings updated successfully.");
+        setSettingsSuccess(t("admin.settings.settingsUpdated"));
         refreshSettings();
       }
     } catch (err: any) {
-      setSettingsError(err instanceof ApiError ? err.message : "Failed to update store settings.");
+      setSettingsError(err instanceof ApiError ? err.message : t("admin.settings.settingsUpdateFailed"));
     } finally {
       setSavingSettings(false);
     }
@@ -133,7 +135,7 @@ export const AdminSettings: React.FC = () => {
     setUserActionSuccess("");
 
     if (newAdminPassword.length < 12) {
-      setUserActionError("Password must be at least 12 characters long.");
+      setUserActionError(t("admin.settings.passwordMin12"));
       return;
     }
 
@@ -150,7 +152,7 @@ export const AdminSettings: React.FC = () => {
       );
 
       if (res?.success) {
-        setUserActionSuccess(`Admin account "${newAdminName}" created successfully.`);
+        setUserActionSuccess(t("admin.settings.adminCreated", { name: newAdminName }));
         setUserModalOpen(false);
         setNewAdminName("");
         setNewAdminEmail("");
@@ -159,14 +161,14 @@ export const AdminSettings: React.FC = () => {
         fetchAdminUsers();
       }
     } catch (err: any) {
-      setUserActionError(err instanceof ApiError ? err.message : "Failed to create admin user.");
+      setUserActionError(err instanceof ApiError ? err.message : t("admin.settings.adminCreateFailed"));
     } finally {
       setCreatingUser(false);
     }
   };
 
   const handleDeleteAdminUser = async (id: number, name: string) => {
-    if (!window.confirm(`Are you sure you want to remove administrator "${name}"?`)) {
+    if (!window.confirm(t("admin.settings.confirmDeleteAdmin", { name }))) {
       return;
     }
 
@@ -175,10 +177,10 @@ export const AdminSettings: React.FC = () => {
 
     try {
       await api.delete(`/api/admin/users/${id}`);
-      setUserActionSuccess(`Administrator "${name}" removed successfully.`);
+      setUserActionSuccess(t("admin.settings.adminRemoved", { name }));
       fetchAdminUsers();
     } catch (err: any) {
-      setUserActionError(err instanceof ApiError ? err.message : "Failed to delete admin user.");
+      setUserActionError(err instanceof ApiError ? err.message : t("admin.settings.adminDeleteFailed"));
     }
   };
 
@@ -190,22 +192,22 @@ export const AdminSettings: React.FC = () => {
     setPasswordSuccess("");
 
     if (!currentPassword || !newPassword || !confirmPassword) {
-      setPasswordError("Please fill in all password fields.");
+      setPasswordError(t("admin.settings.fillAllPasswords"));
       return;
     }
 
     if (newPassword.length < 12) {
-      setPasswordError("New password must be at least 12 characters long.");
+      setPasswordError(t("admin.settings.newPasswordMin12"));
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setPasswordError("New password and confirmation do not match.");
+      setPasswordError(t("admin.settings.passwordsMismatch"));
       return;
     }
 
     if (currentPassword === newPassword) {
-      setPasswordError("New password must be different from current password.");
+      setPasswordError(t("admin.settings.passwordMustDiffer"));
       return;
     }
 
@@ -223,15 +225,15 @@ export const AdminSettings: React.FC = () => {
       });
 
       if (response?.success) {
-        setPasswordSuccess(response.data?.message || "Password updated successfully.");
+        setPasswordSuccess(response.data?.message || t("admin.settings.passwordUpdated"));
         setCurrentPassword("");
         setNewPassword("");
         setConfirmPassword("");
       } else {
-        setPasswordError(response?.error || "Unable to update password.");
+        setPasswordError(response?.error || t("admin.settings.passwordUpdateFailed"));
       }
     } catch (err: any) {
-      setPasswordError(err instanceof ApiError ? err.message : "Failed to update password.");
+      setPasswordError(err instanceof ApiError ? err.message : t("admin.settings.passwordUpdateFailed"));
     } finally {
       setSubmittingPassword(false);
     }
@@ -242,13 +244,13 @@ export const AdminSettings: React.FC = () => {
       {/* Header */}
       <div>
         <p className="text-[11px] font-bold uppercase tracking-wider text-[#0077fe]">
-          Preferences & Configuration
+          {t("admin.settings.badge")}
         </p>
         <h1 className="mt-1 text-2xl font-black tracking-tight text-[#15161d]">
-          Store Settings & Security
+          {t("admin.settings.title")}
         </h1>
         <p className="text-xs text-gray-500 mt-0.5">
-          Configure store identity, delivery fees, customer contact information, and admin roles.
+          {t("admin.settings.subtitle")}
         </p>
       </div>
 
@@ -263,7 +265,7 @@ export const AdminSettings: React.FC = () => {
           }`}
         >
           <Store className="w-4 h-4" />
-          Store Profile
+          {t("admin.settings.tabProfile")}
         </button>
 
         <button
@@ -275,7 +277,7 @@ export const AdminSettings: React.FC = () => {
           }`}
         >
           <CreditCard className="w-4 h-4" />
-          Commerce & Shipping
+          {t("admin.settings.tabCommerce")}
         </button>
 
         <button
@@ -287,7 +289,7 @@ export const AdminSettings: React.FC = () => {
           }`}
         >
           <Share2 className="w-4 h-4" />
-          Social Media
+          {t("admin.settings.tabSocial")}
         </button>
 
         <button
@@ -299,7 +301,7 @@ export const AdminSettings: React.FC = () => {
           }`}
         >
           <Users className="w-4 h-4" />
-          Admin Accounts
+          {t("admin.settings.tabAdmins")}
         </button>
 
         <button
@@ -311,7 +313,7 @@ export const AdminSettings: React.FC = () => {
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
-          Password & Security
+          {t("admin.settings.tabSecurity")}
         </button>
       </div>
 
@@ -319,7 +321,7 @@ export const AdminSettings: React.FC = () => {
       {activeTab === "profile" && (
         <form onSubmit={handleSaveStoreSettings} className="space-y-6">
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-4">
-            <h2 className="text-sm font-black uppercase text-[#15161d]">Store Identity & Branding</h2>
+            <h2 className="text-sm font-black uppercase text-[#15161d]">{t("admin.settings.profileHeading")}</h2>
 
             {settingsSuccess && (
               <div className="rounded-lg bg-green-50 p-3 text-xs font-semibold text-green-800 border border-green-200 flex items-center gap-2">
@@ -336,7 +338,7 @@ export const AdminSettings: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[11px] font-bold uppercase text-gray-700">Store Name *</label>
+                <label className="block text-[11px] font-bold uppercase text-gray-700">{t("admin.settings.storeName")}</label>
                 <input
                   type="text"
                   required
@@ -347,7 +349,7 @@ export const AdminSettings: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase text-gray-700">Support Email *</label>
+                <label className="block text-[11px] font-bold uppercase text-gray-700">{t("admin.settings.supportEmail")}</label>
                 <input
                   type="email"
                   required
@@ -360,7 +362,7 @@ export const AdminSettings: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[11px] font-bold uppercase text-gray-700">Phone Number *</label>
+                <label className="block text-[11px] font-bold uppercase text-gray-700">{t("admin.settings.phoneNumber")}</label>
                 <input
                   type="text"
                   required
@@ -371,7 +373,7 @@ export const AdminSettings: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase text-gray-700">WhatsApp Number *</label>
+                <label className="block text-[11px] font-bold uppercase text-gray-700">{t("admin.settings.whatsappNumber")}</label>
                 <input
                   type="text"
                   required
@@ -385,7 +387,7 @@ export const AdminSettings: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-[11px] font-bold uppercase text-gray-700">Physical Address *</label>
+                <label className="block text-[11px] font-bold uppercase text-gray-700">{t("admin.settings.physicalAddress")}</label>
                 <input
                   type="text"
                   required
@@ -396,7 +398,7 @@ export const AdminSettings: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase text-gray-700">Working Hours *</label>
+                <label className="block text-[11px] font-bold uppercase text-gray-700">{t("admin.settings.workingHours")}</label>
                 <input
                   type="text"
                   required
@@ -409,7 +411,7 @@ export const AdminSettings: React.FC = () => {
 
             <div>
               <label className="block text-[11px] font-bold uppercase text-gray-700">
-                Top Announcement Bar Text
+                {t("admin.settings.announcementLabel")}
               </label>
               <input
                 type="text"
@@ -421,7 +423,7 @@ export const AdminSettings: React.FC = () => {
 
             <div>
               <label className="block text-[11px] font-bold uppercase text-gray-700">
-                About The Store (Footer / About Page)
+                {t("admin.settings.aboutLabel")}
               </label>
               <textarea
                 rows={3}
@@ -438,7 +440,7 @@ export const AdminSettings: React.FC = () => {
                 className="inline-flex items-center gap-2 rounded-lg bg-[#0077fe] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#b0001e] transition disabled:opacity-50"
               >
                 {savingSettings && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                Save Changes
+                {t("admin.common.saveChanges")}
               </button>
             </div>
           </div>
@@ -449,7 +451,7 @@ export const AdminSettings: React.FC = () => {
       {activeTab === "commerce" && (
         <form onSubmit={handleSaveStoreSettings} className="space-y-6">
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-4">
-            <h2 className="text-sm font-black uppercase text-[#15161d]">Currency & Delivery Charges</h2>
+            <h2 className="text-sm font-black uppercase text-[#15161d]">{t("admin.settings.commerceHeading")}</h2>
 
             {settingsSuccess && (
               <div className="rounded-lg bg-green-50 p-3 text-xs font-semibold text-green-800 border border-green-200 flex items-center gap-2">
@@ -466,7 +468,7 @@ export const AdminSettings: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[11px] font-bold uppercase text-gray-700">Currency Code</label>
+                <label className="block text-[11px] font-bold uppercase text-gray-700">{t("admin.settings.currencyCode")}</label>
                 <input
                   type="text"
                   required
@@ -478,7 +480,7 @@ export const AdminSettings: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase text-gray-700">Currency Symbol</label>
+                <label className="block text-[11px] font-bold uppercase text-gray-700">{t("admin.settings.currencySymbol")}</label>
                 <input
                   type="text"
                   required
@@ -493,7 +495,7 @@ export const AdminSettings: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[11px] font-bold uppercase text-gray-700">
-                  Standard Courier Delivery Fee ($)
+                  {t("admin.settings.shippingFeeLabel", { currency: currencySymbol })}
                 </label>
                 <input
                   type="number"
@@ -505,13 +507,13 @@ export const AdminSettings: React.FC = () => {
                   className="mt-1 w-full rounded-lg border border-gray-200 p-2.5 text-xs font-bold focus:border-[#0077fe] focus:outline-none"
                 />
                 <p className="mt-1 text-[11px] text-gray-400">
-                  Charged on customer orders below the free delivery threshold.
+                  {t("admin.settings.shippingFeeHint")}
                 </p>
               </div>
 
               <div>
                 <label className="block text-[11px] font-bold uppercase text-gray-700">
-                  Free Shipping Subtotal Threshold ($)
+                  {t("admin.settings.freeShippingThresholdLabel", { currency: currencySymbol })}
                 </label>
                 <input
                   type="number"
@@ -525,7 +527,7 @@ export const AdminSettings: React.FC = () => {
                   className="mt-1 w-full rounded-lg border border-gray-200 p-2.5 text-xs font-bold focus:border-[#0077fe] focus:outline-none"
                 />
                 <p className="mt-1 text-[11px] text-gray-400">
-                  Orders equal to or exceeding this subtotal automatically receive free delivery.
+                  {t("admin.settings.freeShippingThresholdHint")}
                 </p>
               </div>
             </div>
@@ -537,7 +539,7 @@ export const AdminSettings: React.FC = () => {
                 className="inline-flex items-center gap-2 rounded-lg bg-[#0077fe] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#b0001e] transition disabled:opacity-50"
               >
                 {savingSettings && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                Save Shipping Rules
+                {t("admin.settings.saveShippingRules")}
               </button>
             </div>
           </div>
@@ -548,9 +550,9 @@ export const AdminSettings: React.FC = () => {
       {activeTab === "social" && (
         <form onSubmit={handleSaveStoreSettings} className="space-y-6">
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-4">
-            <h2 className="text-sm font-black uppercase text-[#15161d]">Social Media Links</h2>
+            <h2 className="text-sm font-black uppercase text-[#15161d]">{t("admin.settings.socialHeading")}</h2>
             <p className="text-xs text-gray-500">
-              Displayed in the store footer and contact page. Leave blank to hide a platform.
+              {t("admin.settings.socialDesc")}
             </p>
 
             {settingsSuccess && (
@@ -562,7 +564,7 @@ export const AdminSettings: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[11px] font-bold uppercase text-gray-700">Facebook URL</label>
+                <label className="block text-[11px] font-bold uppercase text-gray-700">{t("admin.settings.facebookUrl")}</label>
                 <input
                   type="url"
                   value={formData.facebook || ""}
@@ -573,7 +575,7 @@ export const AdminSettings: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase text-gray-700">Instagram URL</label>
+                <label className="block text-[11px] font-bold uppercase text-gray-700">{t("admin.settings.instagramUrl")}</label>
                 <input
                   type="url"
                   value={formData.instagram || ""}
@@ -586,7 +588,7 @@ export const AdminSettings: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[11px] font-bold uppercase text-gray-700">TikTok URL</label>
+                <label className="block text-[11px] font-bold uppercase text-gray-700">{t("admin.settings.tiktokUrl")}</label>
                 <input
                   type="url"
                   value={formData.tiktok || ""}
@@ -597,7 +599,7 @@ export const AdminSettings: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase text-gray-700">Twitter / X URL</label>
+                <label className="block text-[11px] font-bold uppercase text-gray-700">{t("admin.settings.twitterUrl")}</label>
                 <input
                   type="url"
                   value={formData.twitter || ""}
@@ -615,7 +617,7 @@ export const AdminSettings: React.FC = () => {
                 className="inline-flex items-center gap-2 rounded-lg bg-[#0077fe] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#b0001e] transition disabled:opacity-50"
               >
                 {savingSettings && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                Save Social Profiles
+                {t("admin.settings.saveSocialProfiles")}
               </button>
             </div>
           </div>
@@ -629,10 +631,10 @@ export const AdminSettings: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div>
                 <h2 className="text-sm font-black uppercase text-[#15161d]">
-                  Administrator Accounts & Roles
+                  {t("admin.settings.adminsHeading")}
                 </h2>
                 <p className="text-xs text-gray-500">
-                  Manage store managers, secondary administrators, and staff privileges.
+                  {t("admin.settings.adminsDesc")}
                 </p>
               </div>
 
@@ -645,7 +647,7 @@ export const AdminSettings: React.FC = () => {
                 className="inline-flex items-center gap-2 rounded-lg bg-[#15161d] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-black transition shadow-sm"
               >
                 <Plus className="w-4 h-4" />
-                Add Admin Account
+                {t("admin.settings.addAdminAccount")}
               </button>
             </div>
 
@@ -666,7 +668,7 @@ export const AdminSettings: React.FC = () => {
               {loadingUsers ? (
                 <div className="p-8 text-center text-xs text-gray-400">
                   <Loader2 className="w-5 h-5 animate-spin mx-auto text-[#0077fe] mb-2" />
-                  Loading accounts...
+                  {t("admin.settings.loadingAccounts")}
                 </div>
               ) : (
                 adminUsers.map((user) => {
@@ -689,13 +691,13 @@ export const AdminSettings: React.FC = () => {
                             <span className="font-bold text-xs text-[#15161d]">{user.name}</span>
                             {isCurrent && (
                               <span className="rounded bg-red-100 px-1.5 py-0.2 text-[9px] font-bold text-[#0077fe] uppercase">
-                                You
+                                {t("admin.settings.youBadge")}
                               </span>
                             )}
                             <span
                               className={`rounded-full px-2 py-0.5 text-[9px] font-black border uppercase tracking-wider ${roleBadgeClass}`}
                             >
-                              {user.role.replace("_", " ")}
+                              {t(`admin.settings.roles.${user.role}`)}
                             </span>
                           </div>
                           <p className="text-[11px] text-gray-400 mt-0.5">{user.email}</p>
@@ -707,7 +709,7 @@ export const AdminSettings: React.FC = () => {
                           <button
                             onClick={() => handleDeleteAdminUser(user.id, user.name)}
                             className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition"
-                            title="Delete administrator"
+                            title={t("admin.settings.deleteAdminTooltip")}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -725,7 +727,7 @@ export const AdminSettings: React.FC = () => {
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
               <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
                 <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-                  <h3 className="text-sm font-black text-[#15161d]">Add New Administrator</h3>
+                  <h3 className="text-sm font-black text-[#15161d]">{t("admin.settings.addAdminModalTitle")}</h3>
                   <button
                     onClick={() => setUserModalOpen(false)}
                     className="p-1 text-gray-400 hover:text-gray-700"
@@ -742,7 +744,7 @@ export const AdminSettings: React.FC = () => {
 
                 <form onSubmit={handleCreateAdminUser} className="mt-4 space-y-3.5">
                   <div>
-                    <label className="block text-[11px] font-bold uppercase text-gray-700">Full Name *</label>
+                    <label className="block text-[11px] font-bold uppercase text-gray-700">{t("admin.settings.fullName")}</label>
                     <input
                       type="text"
                       required
@@ -754,7 +756,7 @@ export const AdminSettings: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold uppercase text-gray-700">Email Address *</label>
+                    <label className="block text-[11px] font-bold uppercase text-gray-700">{t("admin.settings.emailAddress")}</label>
                     <input
                       type="email"
                       required
@@ -766,7 +768,7 @@ export const AdminSettings: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold uppercase text-gray-700">Role Privilege *</label>
+                    <label className="block text-[11px] font-bold uppercase text-gray-700">{t("admin.settings.rolePrivilege")}</label>
                     <select
                       value={newAdminRole}
                       onChange={(e) =>
@@ -774,15 +776,15 @@ export const AdminSettings: React.FC = () => {
                       }
                       className="mt-1 w-full rounded-lg border border-gray-200 p-2.5 text-xs font-semibold focus:border-[#0077fe] focus:outline-none"
                     >
-                      <option value="ADMIN">Administrator (Full catalog & orders access)</option>
-                      <option value="SUPER_ADMIN">Super Administrator (Full store + settings + users)</option>
-                      <option value="STAFF">Staff (Orders & inventory view only)</option>
+                      <option value="ADMIN">{t("admin.settings.roleAdmin")}</option>
+                      <option value="SUPER_ADMIN">{t("admin.settings.roleSuperAdmin")}</option>
+                      <option value="STAFF">{t("admin.settings.roleStaff")}</option>
                     </select>
                   </div>
 
                   <div>
                     <label className="block text-[11px] font-bold uppercase text-gray-700">
-                      Temporary Password (min 12 chars) *
+                      {t("admin.settings.tempPasswordLabel")}
                     </label>
                     <input
                       type="password"
@@ -790,7 +792,7 @@ export const AdminSettings: React.FC = () => {
                       minLength={12}
                       value={newAdminPassword}
                       onChange={(e) => setNewAdminPassword(e.target.value)}
-                      placeholder="At least 12 characters"
+                      placeholder={t("admin.settings.tempPasswordPlaceholder")}
                       className="mt-1 w-full rounded-lg border border-gray-200 p-2.5 text-xs focus:border-[#0077fe] focus:outline-none font-mono"
                     />
                   </div>
@@ -801,7 +803,7 @@ export const AdminSettings: React.FC = () => {
                       onClick={() => setUserModalOpen(false)}
                       className="rounded-lg border border-gray-200 px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-50"
                     >
-                      Cancel
+                      {t("admin.common.cancel")}
                     </button>
                     <button
                       type="submit"
@@ -809,7 +811,7 @@ export const AdminSettings: React.FC = () => {
                       className="inline-flex items-center gap-2 rounded-lg bg-[#15161d] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-black transition disabled:opacity-50"
                     >
                       {creatingUser && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                      Create Account
+                      {t("admin.settings.createAccountBtn")}
                     </button>
                   </div>
                 </form>
@@ -829,10 +831,10 @@ export const AdminSettings: React.FC = () => {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#0077fe]">
-                  Administrator Profile
+                  {t("admin.settings.adminProfileBadge")}
                 </p>
                 <h2 className="mt-1 text-xl font-black tracking-tight text-[#15161d]">
-                  {admin?.name ?? "Administrator"}
+                  {admin?.name ?? t("admin.layout.administrator")}
                 </h2>
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
                   <span className="flex items-center gap-1.5">
@@ -841,7 +843,7 @@ export const AdminSettings: React.FC = () => {
                   </span>
                   <span className="flex items-center gap-1.5">
                     <User className="h-3.5 w-3.5 text-gray-400" />
-                    Role: <span className="font-semibold text-gray-700">{admin?.role ?? "ADMIN"}</span>
+                    {t("admin.settings.roleLabel")} <span className="font-semibold text-gray-700">{admin?.role ?? "ADMIN"}</span>
                   </span>
                 </div>
               </div>
@@ -853,11 +855,11 @@ export const AdminSettings: React.FC = () => {
               <div className="flex items-center gap-2">
                 <KeyRound className="h-5 w-5 text-[#0077fe]" />
                 <h2 className="text-base font-black uppercase tracking-wide text-[#15161d]">
-                  Change Password
+                  {t("admin.settings.changePasswordHeading")}
                 </h2>
               </div>
               <p className="mt-1 text-xs text-gray-500">
-                Update your administrator credentials. Minimum 12 characters required.
+                {t("admin.settings.changePasswordDesc")}
               </p>
 
               {passwordSuccess && (
@@ -877,7 +879,7 @@ export const AdminSettings: React.FC = () => {
               <form onSubmit={handlePasswordSubmit} className="mt-6 space-y-4">
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-gray-700">
-                    Current Password
+                    {t("admin.settings.currentPassword")}
                   </label>
                   <div className="relative mt-1">
                     <input
@@ -885,12 +887,12 @@ export const AdminSettings: React.FC = () => {
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
                       required
-                      className="w-full rounded-lg border border-gray-200 p-2.5 pr-10 text-xs focus:border-[#0077fe] focus:outline-none"
+                      className="w-full rounded-lg border border-gray-200 p-2.5 pe-10 text-xs focus:border-[#0077fe] focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      className="absolute end-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                     >
                       {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -899,7 +901,7 @@ export const AdminSettings: React.FC = () => {
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-gray-700">
-                    New Password (min 12 chars)
+                    {t("admin.settings.newPasswordLabel")}
                   </label>
                   <div className="relative mt-1">
                     <input
@@ -908,12 +910,12 @@ export const AdminSettings: React.FC = () => {
                       onChange={(e) => setNewPassword(e.target.value)}
                       required
                       minLength={12}
-                      className="w-full rounded-lg border border-gray-200 p-2.5 pr-10 text-xs focus:border-[#0077fe] focus:outline-none"
+                      className="w-full rounded-lg border border-gray-200 p-2.5 pe-10 text-xs focus:border-[#0077fe] focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowNewPassword(!showNewPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      className="absolute end-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                     >
                       {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -922,7 +924,7 @@ export const AdminSettings: React.FC = () => {
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-gray-700">
-                    Confirm New Password
+                    {t("admin.settings.confirmNewPassword")}
                   </label>
                   <div className="relative mt-1">
                     <input
@@ -930,12 +932,12 @@ export const AdminSettings: React.FC = () => {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       required
-                      className="w-full rounded-lg border border-gray-200 p-2.5 pr-10 text-xs focus:border-[#0077fe] focus:outline-none"
+                      className="w-full rounded-lg border border-gray-200 p-2.5 pe-10 text-xs focus:border-[#0077fe] focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      className="absolute end-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                     >
                       {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -949,7 +951,7 @@ export const AdminSettings: React.FC = () => {
                     className="inline-flex items-center gap-2 rounded-lg bg-[#0077fe] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#b0001e] transition disabled:opacity-50"
                   >
                     {submittingPassword && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                    Update Password
+                    {t("admin.settings.updatePasswordBtn")}
                   </button>
                 </div>
               </form>

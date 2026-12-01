@@ -25,55 +25,49 @@ import {
 import { api } from "../../api";
 import { Order, OrderStatus, AdminOrdersResponse } from "../../types";
 import { useSettings } from "../../context/SettingsContext";
+import { useLanguage } from "../../context/LanguageContext";
 
 const STATUS_CONFIG: Record<
   OrderStatus,
-  { label: string; color: string; bg: string; border: string; icon: any }
+  { color: string; bg: string; border: string; icon: any }
 > = {
   PENDING: {
-    label: "Pending",
     color: "text-amber-800",
     bg: "bg-amber-50",
     border: "border-amber-200",
     icon: Clock
   },
   CONFIRMED: {
-    label: "Confirmed",
     color: "text-blue-800",
     bg: "bg-blue-50",
     border: "border-blue-200",
     icon: CheckCircle
   },
   PROCESSING: {
-    label: "Processing",
     color: "text-indigo-800",
     bg: "bg-indigo-50",
     border: "border-indigo-200",
     icon: Package
   },
   SHIPPED: {
-    label: "Out For Delivery",
     color: "text-purple-800",
     bg: "bg-purple-50",
     border: "border-purple-200",
     icon: Truck
   },
   DELIVERED: {
-    label: "Delivered",
     color: "text-green-800",
     bg: "bg-green-50",
     border: "border-green-200",
     icon: CheckCircle
   },
   CANCELLED: {
-    label: "Cancelled",
     color: "text-red-800",
     bg: "bg-red-50",
     border: "border-red-200",
     icon: XCircle
   },
   RETURNED: {
-    label: "Returned",
     color: "text-gray-800",
     bg: "bg-gray-100",
     border: "border-gray-300",
@@ -93,6 +87,8 @@ const STATUS_LIST: OrderStatus[] = [
 
 export const AdminOrders: React.FC = () => {
   const { formatPrice } = useSettings();
+  const { t, language } = useLanguage();
+  const statusLabel = (status: OrderStatus) => t(`admin.orders.statusLabels.${status}`);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -154,7 +150,7 @@ export const AdminOrders: React.FC = () => {
         }
       }
     } catch (err: any) {
-      setError(err.message || "Failed to load orders");
+      setError(err.message || t("admin.orders.loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -179,7 +175,7 @@ export const AdminOrders: React.FC = () => {
         await fetchOrders();
       }
     } catch (err: any) {
-      alert(err.message || "Failed to update order status");
+      alert(err.message || t("admin.orders.updateStatusFailed"));
     } finally {
       setActionLoading(false);
     }
@@ -199,7 +195,7 @@ export const AdminOrders: React.FC = () => {
         await fetchOrders();
       }
     } catch (err: any) {
-      alert(err.message || "Failed to cancel order");
+      alert(err.message || t("admin.orders.cancelFailed"));
     } finally {
       setActionLoading(false);
     }
@@ -221,7 +217,7 @@ export const AdminOrders: React.FC = () => {
         await fetchOrders();
       }
     } catch (err: any) {
-      alert(err.message || "Failed to delete order");
+      alert(err.message || t("admin.orders.deleteFailed"));
     } finally {
       setActionLoading(false);
     }
@@ -233,10 +229,10 @@ export const AdminOrders: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-gray-900 tracking-tight flex items-center gap-2">
-            <ShoppingCart className="w-6 h-6 text-[#0077fe]" /> Order Management
+            <ShoppingCart className="w-6 h-6 text-[#0077fe]" /> {t("admin.orders.title")}
           </h1>
           <p className="text-xs text-gray-500 mt-1">
-            Manage customer purchases, fulfillment stages, COD payments, and courier dispatch.
+            {t("admin.orders.subtitle")}
           </p>
         </div>
       </div>
@@ -246,58 +242,58 @@ export const AdminOrders: React.FC = () => {
         <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-              Total Orders
+              {t("admin.orders.totalOrders")}
             </span>
             <ShoppingCart className="w-4 h-4 text-gray-400" />
           </div>
           <p className="text-2xl font-black text-gray-900 mt-1">{statusCounts.ALL || 0}</p>
-          <span className="text-[10px] text-gray-500">All registered orders</span>
+          <span className="text-[10px] text-gray-500">{t("admin.orders.allRegistered")}</span>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wider">
-              Pending
+              {t("admin.orders.pending")}
             </span>
             <Clock className="w-4 h-4 text-amber-500" />
           </div>
           <p className="text-2xl font-black text-amber-700 mt-1">{statusCounts.PENDING || 0}</p>
-          <span className="text-[10px] text-gray-500">Awaiting confirmation</span>
+          <span className="text-[10px] text-gray-500">{t("admin.orders.awaitingConfirm")}</span>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-indigo-600 uppercase tracking-wider">
-              In Delivery
+              {t("admin.orders.inDelivery")}
             </span>
             <Truck className="w-4 h-4 text-indigo-500" />
           </div>
           <p className="text-2xl font-black text-indigo-700 mt-1">
             {(statusCounts.PROCESSING || 0) + (statusCounts.SHIPPED || 0)}
           </p>
-          <span className="text-[10px] text-gray-500">Processing &amp; In transit</span>
+          <span className="text-[10px] text-gray-500">{t("admin.orders.processingTransit")}</span>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-green-600 uppercase tracking-wider">
-              Delivered
+              {t("admin.orders.delivered")}
             </span>
             <CheckCircle className="w-4 h-4 text-green-500" />
           </div>
           <p className="text-2xl font-black text-green-700 mt-1">{statusCounts.DELIVERED || 0}</p>
-          <span className="text-[10px] text-gray-500">Completed &amp; paid</span>
+          <span className="text-[10px] text-gray-500">{t("admin.orders.completedPaid")}</span>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm col-span-2 lg:col-span-1">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-[#0077fe] uppercase tracking-wider">
-              COD Volume
+              {t("admin.orders.codVolume")}
             </span>
             <DollarSign className="w-4 h-4 text-[#0077fe]" />
           </div>
           <p className="text-2xl font-black text-[#0077fe] mt-1">{formatPrice(totalRevenue)}</p>
-          <span className="text-[10px] text-gray-500">Active order value</span>
+          <span className="text-[10px] text-gray-500">{t("admin.orders.activeOrderValue")}</span>
         </div>
       </div>
 
@@ -317,7 +313,7 @@ export const AdminOrders: React.FC = () => {
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                 }`}
             >
-              All Orders ({statusCounts.ALL || 0})
+              {t("admin.orders.allOrdersTab", { count: statusCounts.ALL || 0 })}
             </button>
             {STATUS_LIST.map((st) => (
               <button
@@ -331,7 +327,7 @@ export const AdminOrders: React.FC = () => {
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                   }`}
               >
-                <span>{STATUS_CONFIG[st].label}</span>
+                <span>{statusLabel(st)}</span>
                 <span className="text-[10px] px-1.5 py-0.2 bg-black/10 rounded-full">
                   {statusCounts[st] || 0}
                 </span>
@@ -342,18 +338,18 @@ export const AdminOrders: React.FC = () => {
           {/* Search Bar */}
           <div className="flex items-center gap-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+              <Search className="w-4 h-4 text-gray-400 absolute start-3 top-2.5" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by order number (e.g. JP-2611-1001), customer name, email, or phone..."
-                className="w-full pl-9 pr-4 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#0077fe] bg-white"
+                placeholder={t("admin.orders.searchPlaceholder")}
+                className="w-full ps-9 pe-4 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#0077fe] bg-white"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600"
+                  className="absolute end-3 top-2.5 text-gray-400 hover:text-gray-600"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -378,16 +374,16 @@ export const AdminOrders: React.FC = () => {
 
         {/* Orders Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-start border-collapse text-xs">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                <th className="py-3 px-4">Order #</th>
-                <th className="py-3 px-4">Customer</th>
-                <th className="py-3 px-4">Items</th>
-                <th className="py-3 px-4">Total (COD)</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4">Date</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4">{t("admin.orders.colOrderHash")}</th>
+                <th className="py-3 px-4">{t("admin.orders.colCustomer")}</th>
+                <th className="py-3 px-4">{t("admin.orders.colItems")}</th>
+                <th className="py-3 px-4">{t("admin.orders.colTotalCod")}</th>
+                <th className="py-3 px-4">{t("admin.orders.colStatus")}</th>
+                <th className="py-3 px-4">{t("admin.orders.colDate")}</th>
+                <th className="py-3 px-4 text-end">{t("admin.orders.colActions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -395,18 +391,18 @@ export const AdminOrders: React.FC = () => {
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-400">
                     <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#0077fe]" />
-                    <p className="mt-2 text-xs">Loading orders...</p>
+                    <p className="mt-2 text-xs">{t("admin.orders.loading")}</p>
                   </td>
                 </tr>
               ) : orders.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-400">
                     <ShoppingCart className="w-10 h-10 mx-auto text-gray-300" />
-                    <p className="mt-2 text-sm font-bold text-gray-600">No orders found</p>
+                    <p className="mt-2 text-sm font-bold text-gray-600">{t("admin.orders.noFound")}</p>
                     <p className="text-xs text-gray-400">
                       {debouncedSearch || selectedStatus !== "ALL"
-                        ? "Try adjusting your search query or status filter."
-                        : "Customer purchases placed on the storefront will appear here."}
+                        ? t("admin.orders.noFoundFilter")
+                        : t("admin.orders.noFoundEmpty")}
                     </p>
                   </td>
                 </tr>
@@ -432,7 +428,7 @@ export const AdminOrders: React.FC = () => {
                         <p className="font-bold text-gray-900">{order.customerName}</p>
                         <p className="text-[11px] text-gray-500 font-mono">{order.customerPhone}</p>
                         <p className="text-[11px] text-gray-400">
-                          {order.city || "Beirut"}
+                          {order.city || "—"}
                         </p>
                       </td>
 
@@ -448,7 +444,7 @@ export const AdminOrders: React.FC = () => {
                           ))}
                           {order.items.length > 2 && (
                             <p className="text-[10px] text-gray-400 font-medium">
-                              +{order.items.length - 2} more item(s)
+                              {t("admin.orders.moreItems", { count: order.items.length - 2 })}
                             </p>
                           )}
                         </div>
@@ -460,7 +456,9 @@ export const AdminOrders: React.FC = () => {
                           {formatPrice(order.totalAmount)}
                         </p>
                         <span className="text-[10px] text-gray-400">
-                          {order.paymentMethod === "CARD" ? "Card on Delivery" : "Cash on Delivery"}
+                          {order.paymentMethod === "CARD"
+                            ? t("admin.orders.cardOnDelivery")
+                            : t("admin.orders.cashOnDelivery")}
                         </span>
                       </td>
 
@@ -473,11 +471,11 @@ export const AdminOrders: React.FC = () => {
                               handleUpdateStatus(order.id, e.target.value as OrderStatus)
                             }
                             disabled={actionLoading}
-                            className={`text-xs font-bold px-2.5 py-1 rounded-full border appearance-none pr-6 cursor-pointer focus:outline-none ${statusConf.bg} ${statusConf.color} ${statusConf.border}`}
+                            className={`text-xs font-bold px-2.5 py-1 rounded-full border appearance-none pe-6 cursor-pointer focus:outline-none ${statusConf.bg} ${statusConf.color} ${statusConf.border}`}
                           >
                             {STATUS_LIST.map((st) => (
                               <option key={st} value={st}>
-                                {STATUS_CONFIG[st].label}
+                                {statusLabel(st)}
                               </option>
                             ))}
                           </select>
@@ -487,14 +485,14 @@ export const AdminOrders: React.FC = () => {
                       {/* Date */}
                       <td className="py-3.5 px-4 text-gray-500 whitespace-nowrap">
                         <p className="font-medium">
-                          {new Date(order.createdAt).toLocaleDateString("en-US", {
+                          {new Date(order.createdAt).toLocaleDateString(language === "ar" ? "ar-MA" : "fr-MA", {
                             month: "short",
                             day: "numeric",
                             year: "numeric"
                           })}
                         </p>
                         <p className="text-[10px] text-gray-400">
-                          {new Date(order.createdAt).toLocaleTimeString("en-US", {
+                          {new Date(order.createdAt).toLocaleTimeString(language === "ar" ? "ar-MA" : "fr-MA", {
                             hour: "2-digit",
                             minute: "2-digit"
                           })}
@@ -502,13 +500,13 @@ export const AdminOrders: React.FC = () => {
                       </td>
 
                       {/* Action Menu */}
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-3.5 px-4 text-end">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
                             onClick={() => setSelectedOrder(order)}
                             className="p-1.5 text-gray-500 hover:text-[#0077fe] hover:bg-gray-100 rounded transition"
-                            title="View Full Order Details"
+                            title={t("admin.orders.viewDetails")}
                           >
                             <Eye className="w-4 h-4" />
                           </button>
@@ -518,7 +516,7 @@ export const AdminOrders: React.FC = () => {
                               type="button"
                               onClick={() => setOrderToCancel(order)}
                               className="p-1.5 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded transition"
-                              title="Cancel Order & Restore Stock"
+                              title={t("admin.orders.cancelOrderTooltip")}
                             >
                               <XCircle className="w-4 h-4" />
                             </button>
@@ -528,7 +526,7 @@ export const AdminOrders: React.FC = () => {
                             type="button"
                             onClick={() => setOrderToDelete(order)}
                             className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition"
-                            title="Delete Order Record"
+                            title={t("admin.orders.deleteOrderTooltip")}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -546,7 +544,7 @@ export const AdminOrders: React.FC = () => {
         {totalPages > 1 && (
           <div className="p-4 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
             <span>
-              Showing Page {page} of {totalPages} ({totalOrders} orders)
+              {t("admin.orders.showingPage", { page, total: totalPages, count: totalOrders })}
             </span>
             <div className="flex items-center gap-1">
               <button
@@ -585,7 +583,7 @@ export const AdminOrders: React.FC = () => {
             <div className="p-5 bg-[#15161d] text-white flex items-center justify-between">
               <div>
                 <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                  Order Details
+                  {t("admin.orders.modalTitle")}
                 </span>
                 <h2 className="text-lg font-black font-mono mt-0.5">
                   #{selectedOrder.orderNumber}
@@ -596,7 +594,7 @@ export const AdminOrders: React.FC = () => {
                   type="button"
                   onClick={() => window.print()}
                   className="p-1.5 text-gray-400 hover:text-white transition"
-                  title="Print Packing Slip"
+                  title={t("admin.orders.printSlip")}
                 >
                   <Printer className="w-4 h-4" />
                 </button>
@@ -615,10 +613,10 @@ export const AdminOrders: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200 gap-3">
                 <div>
                   <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">
-                    Fulfillment Status
+                    {t("admin.orders.fulfillmentStatus")}
                   </span>
                   <p className="text-xs text-gray-500 mt-0.5">
-                    Changing status to <strong>Cancelled</strong> will automatically restore item stock.
+                    {t("admin.orders.cancelRestoresStock")}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -632,7 +630,7 @@ export const AdminOrders: React.FC = () => {
                   >
                     {STATUS_LIST.map((st) => (
                       <option key={st} value={st}>
-                        {STATUS_CONFIG[st].label}
+                        {statusLabel(st)}
                       </option>
                     ))}
                   </select>
@@ -643,7 +641,7 @@ export const AdminOrders: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="p-4 rounded-xl border border-gray-200 bg-white space-y-2 text-xs">
                   <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">
-                    Customer Information
+                    {t("admin.orders.customerInfo")}
                   </span>
                   <p className="font-bold text-gray-900 text-sm">{selectedOrder.customerName}</p>
                   <div className="space-y-1 text-gray-600">
@@ -665,31 +663,34 @@ export const AdminOrders: React.FC = () => {
                   <div className="pt-2">
                     <a
                       href={`https://wa.me/${selectedOrder.customerPhone.replace(/\D/g, "")}?text=${encodeURIComponent(
-                        `Hello ${selectedOrder.customerName}, this is Jabour Phone regarding your order #${selectedOrder.orderNumber}.`
+                        t("admin.orders.whatsappPrefill", {
+                          name: selectedOrder.customerName,
+                          orderNumber: selectedOrder.orderNumber
+                        })
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-[11px] transition"
                     >
-                      <MessageCircle className="w-3.5 h-3.5" /> WhatsApp Customer
+                      <MessageCircle className="w-3.5 h-3.5" /> {t("admin.orders.whatsappCustomer")}
                     </a>
                   </div>
                 </div>
 
                 <div className="p-4 rounded-xl border border-gray-200 bg-white space-y-2 text-xs">
                   <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">
-                    Shipping &amp; Delivery Destination
+                    {t("admin.orders.shippingDestination")}
                   </span>
                   <div className="space-y-1 text-gray-700">
                     <p className="font-bold flex items-center gap-1.5 text-gray-900">
                       <MapPin className="w-3.5 h-3.5 text-[#0077fe]" />
-                      {selectedOrder.city || "Beirut"}, Lebanon
+                      {selectedOrder.city || "—"}
                     </p>
-                    <p className="pl-5 text-gray-600">{selectedOrder.customerAddress}</p>
+                    <p className="ps-5 text-gray-600">{selectedOrder.customerAddress}</p>
                   </div>
                   {selectedOrder.notes && (
                     <div className="mt-2 p-2 bg-amber-50 rounded border border-amber-200 text-amber-900 text-[11px]">
-                      <strong>Notes:</strong> {selectedOrder.notes}
+                      <strong>{t("admin.orders.notesLabel")}</strong> {selectedOrder.notes}
                     </div>
                   )}
                 </div>
@@ -698,7 +699,7 @@ export const AdminOrders: React.FC = () => {
               {/* Items List */}
               <div className="space-y-3">
                 <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">
-                  Purchased Items ({selectedOrder.items.length})
+                  {t("admin.orders.purchasedItems", { count: selectedOrder.items.length })}
                 </span>
                 <div className="border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100 text-xs">
                   {selectedOrder.items.map((item) => (
@@ -718,17 +719,17 @@ export const AdminOrders: React.FC = () => {
                         <div>
                           <p className="font-bold text-gray-900">{item.productTitle}</p>
                           <p className="text-[11px] text-gray-500">
-                            Qty: <span className="font-semibold text-gray-800">{item.quantity}</span>
-                            {item.selectedFinish && ` · Finish: ${item.selectedFinish}`}
-                            {item.product?.sku && ` · SKU: ${item.product.sku}`}
+                            {t("admin.orders.qtyLabel")} <span className="font-semibold text-gray-800">{item.quantity}</span>
+                            {item.selectedFinish && ` · ${t("admin.orders.finishLabel")} ${item.selectedFinish}`}
+                            {item.product?.sku && ` · ${t("admin.orders.skuLabel")} ${item.product.sku}`}
                           </p>
                         </div>
                       </div>
-                      <div className="text-right">
+                      <div className="text-end">
                         <p className="font-bold text-gray-900">
                           {formatPrice(item.price * item.quantity)}
                         </p>
-                        <p className="text-[10px] text-gray-400">{formatPrice(item.price)} each</p>
+                        <p className="text-[10px] text-gray-400">{t("admin.orders.eachLabel", { price: formatPrice(item.price) })}</p>
                       </div>
                     </div>
                   ))}
@@ -738,19 +739,19 @@ export const AdminOrders: React.FC = () => {
               {/* Financial Totals */}
               <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-1.5 text-xs text-gray-600">
                 <div className="flex justify-between">
-                  <span>Subtotal</span>
+                  <span>{t("admin.orders.subtotal")}</span>
                   <span className="font-bold text-gray-900">
                     {formatPrice(selectedOrder.subtotal || selectedOrder.totalAmount)}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Courier Delivery Fee:</span>
+                  <span>{t("admin.orders.deliveryFee")}</span>
                   <span className="font-bold text-green-700">
-                    {selectedOrder.shippingFee === 0 ? "FREE" : formatPrice(selectedOrder.shippingFee)}
+                    {selectedOrder.shippingFee === 0 ? t("admin.common.free") : formatPrice(selectedOrder.shippingFee)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-sm pt-2 border-t font-black text-gray-900">
-                  <span>Total Due (Cash on Delivery):</span>
+                  <span>{t("admin.orders.totalDue")}</span>
                   <span className="text-base text-[#0077fe]">
                     {formatPrice(selectedOrder.totalAmount)}
                   </span>
@@ -765,7 +766,7 @@ export const AdminOrders: React.FC = () => {
                 onClick={() => setSelectedOrder(null)}
                 className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-xs uppercase tracking-wider rounded-lg transition"
               >
-                Close
+                {t("admin.common.close")}
               </button>
             </div>
           </div>
@@ -787,9 +788,9 @@ export const AdminOrders: React.FC = () => {
             <div className="flex items-center gap-3 text-amber-600">
               <XCircle className="w-8 h-8 flex-shrink-0" />
               <div>
-                <h3 className="font-bold text-gray-900 text-base">Cancel Order #{orderToCancel.orderNumber}?</h3>
+                <h3 className="font-bold text-gray-900 text-base">{t("admin.orders.cancelDialogTitle", { orderNumber: orderToCancel.orderNumber })}</h3>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  This action marks the order as CANCELLED and automatically restores all items back into store inventory.
+                  {t("admin.orders.cancelDialogDesc")}
                 </p>
               </div>
             </div>
@@ -799,7 +800,7 @@ export const AdminOrders: React.FC = () => {
                 onClick={() => setOrderToCancel(null)}
                 className="px-4 py-2 text-xs font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
               >
-                Keep Order
+                {t("admin.orders.keepOrder")}
               </button>
               <button
                 type="button"
@@ -807,7 +808,7 @@ export const AdminOrders: React.FC = () => {
                 disabled={actionLoading}
                 className="px-4 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition flex items-center gap-1.5"
               >
-                {actionLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Confirm Cancellation
+                {actionLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />} {t("admin.orders.confirmCancellation")}
               </button>
             </div>
           </div>
@@ -829,9 +830,9 @@ export const AdminOrders: React.FC = () => {
             <div className="flex items-center gap-3 text-red-600">
               <Trash2 className="w-8 h-8 flex-shrink-0" />
               <div>
-                <h3 className="font-bold text-gray-900 text-base">Delete Order #{orderToDelete.orderNumber}?</h3>
+                <h3 className="font-bold text-gray-900 text-base">{t("admin.orders.deleteDialogTitle", { orderNumber: orderToDelete.orderNumber })}</h3>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  Are you sure you want to permanently delete this order record? This cannot be undone.
+                  {t("admin.orders.deleteDialogDesc")}
                 </p>
               </div>
             </div>
@@ -841,7 +842,7 @@ export const AdminOrders: React.FC = () => {
                 onClick={() => setOrderToDelete(null)}
                 className="px-4 py-2 text-xs font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
               >
-                Cancel
+                {t("admin.common.cancel")}
               </button>
               <button
                 type="button"
@@ -849,7 +850,7 @@ export const AdminOrders: React.FC = () => {
                 disabled={actionLoading}
                 className="px-4 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg transition flex items-center gap-1.5"
               >
-                {actionLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Delete Permanently
+                {actionLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />} {t("admin.orders.deletePermanently")}
               </button>
             </div>
           </div>

@@ -1,6 +1,6 @@
 # Jabour Phone - Progression
 
-Last updated: 2026-11-19
+Last updated: 2026-12-01
 Project reviewed: `backend/`, `frontend/`, `prisma/`, `rea_exported_scripts/`, `products_data.json`, `README.md`
 
 This file lists only work that is already finished in the current project.
@@ -1065,3 +1065,35 @@ Add one entry here at the end of every session. New agents must read the latest 
 
 
 
+
+
+---
+
+### Session: 2026-12-01 (Phase 12 - Admin Bilingual Interface & RTL Support)
+
+- **Done:** Wired the existing French/Arabic translation dictionaries and `LanguageSwitcher` into the authenticated admin interface so the store admin can switch the backend UI to Arabic after login:
+  1. Completed `AdminProducts.tsx`, `AdminOrders.tsx`, and `AdminSettings.tsx` translation wiring (the remaining three admin pages).
+  2. All admin pages now use `useLanguage()` / `t()` and the `admin.*` + `admin.common.*` keys: `AdminLayout`, `AdminLogin`, `RouteGuards`, `AdminOverview`, `AdminCategories`, `AdminProducts`, `AdminOrders`, `AdminCoupons`, `AdminNewsletter`, `AdminSettings`.
+  3. Replaced hardcoded currency symbols in admin labels with the language-aware `currencySymbol` (DH / د.م.) and localized dates with `ar-MA` / `fr-MA`.
+  4. Applied RTL-safe logical Tailwind utilities (`text-start`/`text-end`, `ps-*`/`pe-*`, `start-*`/`end-*`, `ms-*`) across admin tables, search fields, pagination, modals, and password visibility toggles.
+  5. Confirmed the dictionaries are structurally identical between French and Arabic (0 missing keys in either direction).
+- **Tested:**
+  - `npx tsc --noEmit` -> passed (no output).
+  - `npm run build` -> passed (Vite production build, 1639 modules, built successfully).
+  - `npm test` (frontend script) -> 14/14 tests passing across 7 suites, 0 failures.
+- **Files changed:**
+  - `frontend/src/pages/admin/AdminProducts.tsx`
+  - `frontend/src/pages/admin/AdminOrders.tsx`
+  - `frontend/src/pages/admin/AdminSettings.tsx`
+  - `frontend/src/pages/admin/AdminCategories.tsx`
+  - `frontend/src/pages/admin/AdminCoupons.tsx`
+  - `frontend/src/pages/admin/AdminOverview.tsx`
+  - `frontend/src/pages/admin/AdminNewsletter.tsx`
+  - `frontend/src/pages/admin/AdminLogin.tsx`
+  - `frontend/src/layouts/AdminLayout.tsx`
+  - `frontend/src/components/RouteGuards.tsx`
+  - `frontend/src/i18n/translations.ts`
+  - `WORK/tasks.md`
+  - `WORK/progression.md`
+- **Decisions:** Reused the existing global `LanguageContext`/`LanguageSwitcher` (no duplicate admin-only i18n system); no business data or unrelated features added.
+- **Next step:** All phases (0 through 12) remain complete; admin interface is now fully bilingual FR/AR with RTL support.

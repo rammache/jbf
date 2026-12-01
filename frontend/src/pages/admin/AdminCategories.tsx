@@ -19,9 +19,11 @@ import {
 import { api, ApiError } from "../../api";
 import { Category } from "../../types";
 import { useCategories } from "../../context/CategoryContext";
+import { useLanguage } from "../../context/LanguageContext";
 
 export const AdminCategories: React.FC = () => {
   const { refreshCategories: refreshStorefrontCategories } = useCategories();
+  const { t } = useLanguage();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -62,12 +64,12 @@ export const AdminCategories: React.FC = () => {
     } catch (err: any) {
       setBannerMessage({
         type: "error",
-        text: err instanceof ApiError ? err.message : "Failed to load categories."
+        text: err instanceof ApiError ? err.message : t("admin.categories.loadFailed")
       });
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     fetchCategories();
@@ -114,7 +116,7 @@ export const AdminCategories: React.FC = () => {
   const handleSubmitForm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName.trim()) {
-      setFormError("Category name is required.");
+      setFormError(t("admin.categories.nameRequired"));
       return;
     }
 
@@ -133,7 +135,7 @@ export const AdminCategories: React.FC = () => {
           isActive: formIsActive,
           regenerateSlug: formRegenerateSlug
         });
-        setBannerMessage({ type: "success", text: `Category "${formName.trim()}" updated successfully.` });
+        setBannerMessage({ type: "success", text: t("admin.categories.updatedSuccess", { name: formName.trim() }) });
       } else {
         // Create mode
         await api.post("/api/admin/categories", {
@@ -144,14 +146,14 @@ export const AdminCategories: React.FC = () => {
           sortOrder: Number(formSortOrder),
           isActive: formIsActive
         });
-        setBannerMessage({ type: "success", text: `Category "${formName.trim()}" created successfully.` });
+        setBannerMessage({ type: "success", text: t("admin.categories.createdSuccess", { name: formName.trim() }) });
       }
 
       setIsModalOpen(false);
       await fetchCategories();
       await refreshStorefrontCategories();
     } catch (err: any) {
-      setFormError(err instanceof ApiError ? err.message : "Failed to save category.");
+      setFormError(err instanceof ApiError ? err.message : t("admin.categories.saveFailed"));
     } finally {
       setSubmittingForm(false);
     }
@@ -171,12 +173,15 @@ export const AdminCategories: React.FC = () => {
       await refreshStorefrontCategories();
       setBannerMessage({
         type: "success",
-        text: `Category "${category.name}" is now ${nextActive ? "active" : "inactive"}.`
+        text: t("admin.categories.statusUpdated", {
+          name: category.name,
+          state: nextActive ? t("admin.common.active") : t("admin.common.inactive")
+        })
       });
     } catch (err: any) {
       setBannerMessage({
         type: "error",
-        text: err instanceof ApiError ? err.message : "Failed to update status."
+        text: err instanceof ApiError ? err.message : t("admin.categories.statusFailed")
       });
     }
   };
@@ -211,11 +216,11 @@ export const AdminCategories: React.FC = () => {
       await api.put("/api/admin/categories/reorder", { orders });
       setHasOrderChanges(false);
       await refreshStorefrontCategories();
-      setBannerMessage({ type: "success", text: "Category display order saved successfully." });
+      setBannerMessage({ type: "success", text: t("admin.categories.orderSaved") });
     } catch (err: any) {
       setBannerMessage({
         type: "error",
-        text: err instanceof ApiError ? err.message : "Failed to save category order."
+        text: err instanceof ApiError ? err.message : t("admin.categories.orderSaveFailed")
       });
     } finally {
       setSavingOrder(false);
@@ -249,13 +254,13 @@ export const AdminCategories: React.FC = () => {
 
       setBannerMessage({
         type: "success",
-        text: `Category "${deletingCategory.name}" removed successfully.`
+        text: t("admin.categories.deletedSuccess", { name: deletingCategory.name })
       });
       setDeletingCategory(null);
       await fetchCategories();
       await refreshStorefrontCategories();
     } catch (err: any) {
-      setDeleteError(err instanceof ApiError ? err.message : "Failed to delete category.");
+      setDeleteError(err instanceof ApiError ? err.message : t("admin.categories.deleteFailed"));
     } finally {
       setIsDeleting(false);
     }
@@ -302,7 +307,7 @@ export const AdminCategories: React.FC = () => {
             type="button"
             onClick={() => setBannerMessage(null)}
             className="rounded p-1 hover:bg-black/5"
-            aria-label="Dismiss banner"
+            aria-label={t("admin.layout.dismissAlert")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -313,10 +318,10 @@ export const AdminCategories: React.FC = () => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-black uppercase tracking-tight text-[#15161d]">
-            Categories
+            {t("admin.categories.title")}
           </h2>
           <p className="text-xs text-gray-500">
-            Create, organize, and prioritize store departments and catalog hierarchy.
+            {t("admin.categories.subtitle")}
           </p>
         </div>
 
@@ -329,7 +334,7 @@ export const AdminCategories: React.FC = () => {
               className="inline-flex items-center gap-2 rounded bg-amber-600 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-amber-700 disabled:opacity-70"
             >
               {savingOrder ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-              Save New Order
+              {t("admin.categories.saveNewOrder")}
             </button>
           )}
 
@@ -339,7 +344,7 @@ export const AdminCategories: React.FC = () => {
             className="inline-flex items-center gap-2 rounded bg-[#0077fe] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#005fc9]"
           >
             <Plus className="h-4 w-4" />
-            New Category
+            {t("admin.categories.newCategory")}
           </button>
         </div>
       </div>
@@ -348,7 +353,7 @@ export const AdminCategories: React.FC = () => {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between text-gray-400">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Total Categories</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider">{t("admin.categories.totalCategories")}</span>
             <FolderTree className="h-4 w-4" />
           </div>
           <p className="mt-2 text-2xl font-black text-[#15161d]">{categories.length}</p>
@@ -356,7 +361,7 @@ export const AdminCategories: React.FC = () => {
 
         <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between text-gray-400">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Active Departments</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider">{t("admin.categories.activeDepartments")}</span>
             <Tag className="h-4 w-4 text-green-600" />
           </div>
           <p className="mt-2 text-2xl font-black text-green-700">{activeCount}</p>
@@ -364,7 +369,7 @@ export const AdminCategories: React.FC = () => {
 
         <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between text-gray-400">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Inactive</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider">{t("admin.categories.inactive")}</span>
             <Tag className="h-4 w-4 text-gray-400" />
           </div>
           <p className="mt-2 text-2xl font-black text-gray-500">{categories.length - activeCount}</p>
@@ -372,7 +377,7 @@ export const AdminCategories: React.FC = () => {
 
         <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between text-gray-400">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Categorized Products</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider">{t("admin.categories.categorizedProducts")}</span>
             <Package className="h-4 w-4 text-[#0077fe]" />
           </div>
           <p className="mt-2 text-2xl font-black text-[#15161d]">{totalProducts}</p>
@@ -382,17 +387,17 @@ export const AdminCategories: React.FC = () => {
       {/* Search and Filter */}
       <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+          <Search className="absolute start-3 top-2.5 h-4 w-4 text-gray-400" />
           <input
             type="text"
-            placeholder="Search categories by name, slug..."
+            placeholder={t("admin.categories.searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded border border-gray-300 py-1.5 pl-9 pr-3 text-xs focus:border-[#0077fe] focus:outline-none"
+            className="w-full rounded border border-gray-300 py-1.5 ps-9 pe-3 text-xs focus:border-[#0077fe] focus:outline-none"
           />
         </div>
         <p className="text-xs font-semibold text-gray-500">
-          Showing {filteredCategories.length} of {categories.length}
+          {t("admin.categories.showingCount", { shown: filteredCategories.length, total: categories.length })}
         </p>
       </div>
 
@@ -401,28 +406,28 @@ export const AdminCategories: React.FC = () => {
         {loading ? (
           <div className="flex h-64 flex-col items-center justify-center gap-3">
             <Loader2 className="h-8 w-8 animate-spin text-[#0077fe]" />
-            <p className="text-xs font-semibold text-gray-500">Loading categories...</p>
+            <p className="text-xs font-semibold text-gray-500">{t("admin.categories.loading")}</p>
           </div>
         ) : filteredCategories.length === 0 ? (
           <div className="flex h-64 flex-col items-center justify-center gap-2 p-6 text-center">
             <FolderTree className="h-10 w-10 text-gray-300" />
-            <p className="text-sm font-bold text-gray-700">No categories found</p>
+            <p className="text-sm font-bold text-gray-700">{t("admin.categories.noFound")}</p>
             <p className="text-xs text-gray-400">
-              {searchQuery ? "Try clearing your search query." : "Click 'New Category' to create the first one."}
+              {searchQuery ? t("admin.categories.tryClear") : t("admin.categories.clickNew")}
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-start text-xs">
               <thead className="border-b border-gray-200 bg-gray-50 text-[10px] font-bold uppercase tracking-wider text-gray-500">
                 <tr>
-                  <th className="py-3 px-4 text-center w-20">Order</th>
-                  <th className="py-3 px-4">Image</th>
-                  <th className="py-3 px-4">Category</th>
-                  <th className="py-3 px-4">Description</th>
-                  <th className="py-3 px-4 text-center">Products</th>
-                  <th className="py-3 px-4 text-center">Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4 text-center w-20">{t("admin.categories.colOrder")}</th>
+                  <th className="py-3 px-4">{t("admin.categories.colImage")}</th>
+                  <th className="py-3 px-4">{t("admin.categories.colCategory")}</th>
+                  <th className="py-3 px-4">{t("admin.categories.colDescription")}</th>
+                  <th className="py-3 px-4 text-center">{t("admin.categories.colProducts")}</th>
+                  <th className="py-3 px-4 text-center">{t("admin.categories.colStatus")}</th>
+                  <th className="py-3 px-4 text-end">{t("admin.categories.colActions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
@@ -439,7 +444,7 @@ export const AdminCategories: React.FC = () => {
                             onClick={() => handleMoveCategory(index, "up")}
                             disabled={index === 0}
                             className="rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 disabled:opacity-30 disabled:hover:bg-transparent"
-                            title="Move Up"
+                            title={t("admin.categories.moveUp")}
                           >
                             <ArrowUp className="h-3.5 w-3.5" />
                           </button>
@@ -451,7 +456,7 @@ export const AdminCategories: React.FC = () => {
                             onClick={() => handleMoveCategory(index, "down")}
                             disabled={index === categories.length - 1}
                             className="rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 disabled:opacity-30 disabled:hover:bg-transparent"
-                            title="Move Down"
+                            title={t("admin.categories.moveDown")}
                           >
                             <ArrowDown className="h-3.5 w-3.5" />
                           </button>
@@ -481,7 +486,7 @@ export const AdminCategories: React.FC = () => {
 
                       {/* Description */}
                       <td className="py-3 px-4 text-gray-600 max-w-xs truncate">
-                        {cat.description || <span className="italic text-gray-400">No description</span>}
+                        {cat.description || <span className="italic text-gray-400">{t("admin.categories.noDescription")}</span>}
                       </td>
 
                       {/* Product Count */}
@@ -508,25 +513,25 @@ export const AdminCategories: React.FC = () => {
                               ? "bg-green-100 text-green-800 hover:bg-green-200"
                               : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                           }`}
-                          title={`Click to ${cat.isActive ? "deactivate" : "activate"}`}
+                          title={cat.isActive ? t("admin.categories.clickToDeactivate") : t("admin.categories.clickToActivate")}
                         >
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
                               cat.isActive ? "bg-green-600" : "bg-gray-400"
                             }`}
                           />
-                          {cat.isActive ? "Active" : "Inactive"}
+                          {cat.isActive ? t("admin.common.active") : t("admin.common.inactive")}
                         </button>
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3 px-4 text-end">
                         <div className="inline-flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => handleOpenEdit(cat)}
                             className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-[#15161d]"
-                            title="Edit Category"
+                            title={t("admin.categories.editCategoryTitle")}
                           >
                             <Edit2 className="h-4 w-4" />
                           </button>
@@ -534,7 +539,7 @@ export const AdminCategories: React.FC = () => {
                             type="button"
                             onClick={() => handleOpenDelete(cat)}
                             className="rounded p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600"
-                            title="Delete Category"
+                            title={t("admin.categories.deleteCategoryTitle")}
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -555,7 +560,9 @@ export const AdminCategories: React.FC = () => {
           <div className="w-full max-w-lg rounded-xl bg-white shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 bg-gray-50">
               <h3 className="text-sm font-black uppercase tracking-wider text-[#15161d]">
-                {editingCategory ? `Edit Category: ${editingCategory.name}` : "Create New Category"}
+                {editingCategory
+                  ? t("admin.categories.modalEditTitle", { name: editingCategory.name })
+                  : t("admin.categories.modalCreateTitle")}
               </h3>
               <button
                 type="button"
@@ -577,12 +584,12 @@ export const AdminCategories: React.FC = () => {
               {/* Name */}
               <div>
                 <label className="block font-bold text-gray-700 mb-1 uppercase tracking-wider text-[10px]">
-                  Category Name *
+                  {t("admin.categories.nameLabel")}
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Smartphones, Audio, Laptops..."
+                  placeholder={t("admin.categories.namePlaceholder")}
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   className="w-full rounded border border-gray-300 p-2 text-xs focus:border-[#0077fe] focus:outline-none"
@@ -592,17 +599,17 @@ export const AdminCategories: React.FC = () => {
               {/* Slug */}
               <div>
                 <label className="block font-bold text-gray-700 mb-1 uppercase tracking-wider text-[10px]">
-                  Custom Slug (optional)
+                  {t("admin.categories.slugLabel")}
                 </label>
                 <input
                   type="text"
-                  placeholder="Leave empty to auto-generate from name"
+                  placeholder={t("admin.categories.slugPlaceholder")}
                   value={formSlug}
                   onChange={(e) => setFormSlug(e.target.value)}
                   className="w-full rounded border border-gray-300 p-2 font-mono text-xs focus:border-[#0077fe] focus:outline-none"
                 />
                 <p className="mt-1 text-[10px] text-gray-400">
-                  URL slug format: lowercase letters, numbers, and single hyphens.
+                  {t("admin.categories.slugHelp")}
                 </p>
               </div>
 
@@ -618,11 +625,10 @@ export const AdminCategories: React.FC = () => {
                     />
                     <div>
                       <span className="font-bold text-amber-900">
-                        Regenerate URL slug from category name
+                        {t("admin.categories.regenerateSlugLabel")}
                       </span>
                       <p className="text-[10px] text-amber-700 leading-tight mt-0.5">
-                        By default, existing slugs stay stable on rename to protect search rankings and bookmarks.
-                        Check this only if you explicitly want to update the public URL.
+                        {t("admin.categories.regenerateSlugHelp")}
                       </p>
                     </div>
                   </label>
@@ -632,11 +638,11 @@ export const AdminCategories: React.FC = () => {
               {/* Description */}
               <div>
                 <label className="block font-bold text-gray-700 mb-1 uppercase tracking-wider text-[10px]">
-                  Description
+                  {t("admin.categories.descriptionLabel")}
                 </label>
                 <textarea
                   rows={3}
-                  placeholder="Brief summary displayed on department banners..."
+                  placeholder={t("admin.categories.descriptionPlaceholder")}
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
                   className="w-full rounded border border-gray-300 p-2 text-xs focus:border-[#0077fe] focus:outline-none"
@@ -646,12 +652,12 @@ export const AdminCategories: React.FC = () => {
               {/* Image URL & Preview */}
               <div>
                 <label className="block font-bold text-gray-700 mb-1 uppercase tracking-wider text-[10px]">
-                  Image URL / Cover Photo
+                  {t("admin.categories.imageLabel")}
                 </label>
                 <div className="flex gap-2">
                   <input
                     type="url"
-                    placeholder="https://images.unsplash.com/... or /uploads/..."
+                    placeholder={t("admin.categories.imagePlaceholder")}
                     value={formImage}
                     onChange={(e) => setFormImage(e.target.value)}
                     className="flex-1 rounded border border-gray-300 p-2 text-xs focus:border-[#0077fe] focus:outline-none"
@@ -662,7 +668,7 @@ export const AdminCategories: React.FC = () => {
                       onClick={() => setFormImage("")}
                       className="rounded border border-gray-300 px-2 text-gray-500 hover:bg-gray-100"
                     >
-                      Clear
+                      {t("admin.common.clear")}
                     </button>
                   )}
                 </div>
@@ -678,8 +684,8 @@ export const AdminCategories: React.FC = () => {
                       }}
                     />
                     <div className="min-w-0">
-                      <p className="font-bold text-gray-700 truncate">{formName || "Category cover"}</p>
-                      <p className="text-[10px] text-gray-400">Live preview</p>
+                      <p className="font-bold text-gray-700 truncate">{formName || t("admin.categories.categoryCoverFallback")}</p>
+                      <p className="text-[10px] text-gray-400">{t("admin.categories.livePreview")}</p>
                     </div>
                   </div>
                 )}
@@ -689,7 +695,7 @@ export const AdminCategories: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block font-bold text-gray-700 mb-1 uppercase tracking-wider text-[10px]">
-                    Sort Order
+                    {t("admin.categories.sortOrderLabel")}
                   </label>
                   <input
                     type="number"
@@ -708,7 +714,7 @@ export const AdminCategories: React.FC = () => {
                       onChange={(e) => setFormIsActive(e.target.checked)}
                       className="h-4 w-4 rounded border-gray-300 text-[#0077fe] focus:ring-[#0077fe]"
                     />
-                    <span className="font-bold text-gray-700">Category is Active</span>
+                    <span className="font-bold text-gray-700">{t("admin.categories.isActiveLabel")}</span>
                   </label>
                 </div>
               </div>
@@ -720,7 +726,7 @@ export const AdminCategories: React.FC = () => {
                   onClick={() => setIsModalOpen(false)}
                   className="rounded border border-gray-300 px-4 py-2 font-bold uppercase tracking-wider text-gray-700 hover:bg-gray-100"
                 >
-                  Cancel
+                  {t("admin.common.cancel")}
                 </button>
                 <button
                   type="submit"
@@ -728,7 +734,7 @@ export const AdminCategories: React.FC = () => {
                   className="inline-flex items-center gap-2 rounded bg-[#0077fe] px-5 py-2 font-bold uppercase tracking-wider text-white hover:bg-[#005fc9] disabled:opacity-70"
                 >
                   {submittingForm && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {editingCategory ? "Save Changes" : "Create Category"}
+                  {editingCategory ? t("admin.common.saveChanges") : t("admin.categories.createCategoryBtn")}
                 </button>
               </div>
             </form>
@@ -745,7 +751,7 @@ export const AdminCategories: React.FC = () => {
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <h3 className="text-sm font-black uppercase tracking-wider text-[#15161d]">
-                Delete Category: {deletingCategory.name}
+                {t("admin.categories.deleteModalTitle", { name: deletingCategory.name })}
               </h3>
             </div>
 
@@ -761,27 +767,26 @@ export const AdminCategories: React.FC = () => {
                 <>
                   <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900 space-y-2">
                     <p className="font-bold">
-                      Cannot delete directly: {deletingCategory._count?.products} product(s) belong to this category!
+                      {t("admin.categories.cannotDeleteWarning", { count: deletingCategory._count?.products ?? 0 })}
                     </p>
                     <p className="text-[11px] leading-relaxed text-amber-800">
-                      To prevent orphaned products in your store, choose a destination category below.
-                      All products will be safely reassigned before this category is removed.
+                      {t("admin.categories.reassignExplanation")}
                     </p>
                   </div>
 
                   <div>
                     <label className="block font-bold text-gray-700 mb-1 uppercase tracking-wider text-[10px]">
-                      Reassign products to: *
+                      {t("admin.categories.reassignToLabel")}
                     </label>
                     <select
                       value={reassignTargetId}
                       onChange={(e) => setReassignTargetId(e.target.value ? Number(e.target.value) : "")}
                       className="w-full rounded border border-gray-300 p-2 text-xs focus:border-[#0077fe] focus:outline-none"
                     >
-                      <option value="">-- Choose destination category --</option>
+                      <option value="">{t("admin.categories.chooseDestination")}</option>
                       {otherCategories.map((c) => (
                         <option key={c.id} value={c.id}>
-                          {c.name} ({c._count?.products ?? 0} products currently)
+                          {c.name} ({t("admin.categories.productsCurrently", { count: c._count?.products ?? 0 })})
                         </option>
                       ))}
                     </select>
@@ -789,9 +794,8 @@ export const AdminCategories: React.FC = () => {
                 </>
               ) : (
                 <p className="text-gray-600 leading-relaxed">
-                  Are you sure you want to permanently delete category{" "}
-                  <strong className="text-[#15161d]">{deletingCategory.name}</strong>?
-                  This action cannot be undone.
+                  {t("admin.categories.confirmDeleteText", { name: deletingCategory.name })}{" "}
+                  {t("admin.categories.actionUndone")}
                 </p>
               )}
 
@@ -801,7 +805,7 @@ export const AdminCategories: React.FC = () => {
                   onClick={() => setDeletingCategory(null)}
                   className="rounded border border-gray-300 px-4 py-2 font-bold uppercase tracking-wider text-gray-700 hover:bg-gray-100"
                 >
-                  Cancel
+                  {t("admin.common.cancel")}
                 </button>
                 <button
                   type="button"
@@ -813,7 +817,9 @@ export const AdminCategories: React.FC = () => {
                   className="inline-flex items-center gap-2 rounded bg-red-600 px-4 py-2 font-bold uppercase tracking-wider text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isDeleting && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {(deletingCategory._count?.products ?? 0) > 0 ? "Reassign & Delete" : "Delete Category"}
+                  {(deletingCategory._count?.products ?? 0) > 0
+                    ? t("admin.categories.reassignAndDelete")
+                    : t("admin.categories.deleteCategoryBtn")}
                 </button>
               </div>
             </div>

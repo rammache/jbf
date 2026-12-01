@@ -16,9 +16,11 @@ import {
 import { api, ApiError } from "../../api";
 import { DashboardMetrics, ProfitReport } from "../../types";
 import { useSettings } from "../../context/SettingsContext";
+import { useLanguage } from "../../context/LanguageContext";
 
 export const AdminOverview: React.FC = () => {
   const { formatPrice } = useSettings();
+  const { t, language } = useLanguage();
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [profitReport, setProfitReport] = useState<ProfitReport | null>(null);
   const [loading, setLoading] = useState(true);
@@ -41,7 +43,7 @@ export const AdminOverview: React.FC = () => {
         setProfitReport(profitRes.data);
       }
     } catch (err: any) {
-      setError(err instanceof ApiError ? err.message : "Failed to load dashboard metrics");
+      setError(err instanceof ApiError ? err.message : t("admin.overview.loadError"));
     } finally {
       setLoading(false);
     }
@@ -80,14 +82,14 @@ export const AdminOverview: React.FC = () => {
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#0077fe]">
-              Executive Overview
+              {t("admin.overview.badge")}
             </p>
           </div>
           <h1 className="mt-1 text-2xl font-black tracking-tight text-[#15161d]">
-            Welcome to Jabour Phone Dashboard
+            {t("admin.overview.title")}
           </h1>
           <p className="mt-1 text-xs text-gray-500">
-            Real-time business performance, sales volume, stock alerts, and customer orders.
+            {t("admin.overview.subtitle")}
           </p>
         </div>
 
@@ -98,14 +100,14 @@ export const AdminOverview: React.FC = () => {
             className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50 transition"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-            Refresh
+            {t("admin.common.refresh")}
           </button>
           <button
             onClick={() => setShowProfitModal(true)}
             className="inline-flex items-center gap-2 rounded-lg bg-[#15161d] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-black transition shadow-sm"
           >
             <FileText className="w-3.5 h-3.5" />
-            Profit Report
+            {t("admin.overview.profitReportBtn")}
           </button>
         </div>
       </div>
@@ -122,7 +124,7 @@ export const AdminOverview: React.FC = () => {
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-              Revenue Today
+              {t("admin.overview.revenueToday")}
             </span>
             <div className="h-8 w-8 rounded-lg bg-green-50 text-green-700 flex items-center justify-center">
               <DollarSign className="w-4 h-4" />
@@ -132,7 +134,7 @@ export const AdminOverview: React.FC = () => {
             {formatPrice(metrics?.revenueToday ?? 0)}
           </p>
           <p className="mt-1 text-[11px] text-gray-400">
-            {metrics?.ordersToday ?? 0} order(s) placed today
+            {t("admin.overview.ordersToday", { count: metrics?.ordersToday ?? 0 })}
           </p>
         </div>
 
@@ -140,7 +142,7 @@ export const AdminOverview: React.FC = () => {
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-              All-Time Revenue
+              {t("admin.overview.allTimeRevenue")}
             </span>
             <div className="h-8 w-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
               <TrendingUp className="w-4 h-4" />
@@ -150,7 +152,7 @@ export const AdminOverview: React.FC = () => {
             {formatPrice(metrics?.totalRevenue ?? 0)}
           </p>
           <p className="mt-1 text-[11px] text-gray-400">
-            Across {metrics?.totalOrders ?? 0} completed orders
+            {t("admin.overview.completedOrders", { count: metrics?.totalOrders ?? 0 })}
           </p>
         </div>
 
@@ -158,7 +160,7 @@ export const AdminOverview: React.FC = () => {
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-              Pending Orders
+              {t("admin.overview.pendingOrders")}
             </span>
             <div
               className={`h-8 w-8 rounded-lg flex items-center justify-center ${(metrics?.pendingOrders ?? 0) > 0
@@ -176,7 +178,7 @@ export const AdminOverview: React.FC = () => {
             {metrics?.pendingOrders ?? 0}
           </p>
           <p className="mt-1 text-[11px] text-gray-400">
-            Awaiting phone confirmation & dispatch
+            {t("admin.overview.awaitingDispatch")}
           </p>
         </div>
 
@@ -184,7 +186,7 @@ export const AdminOverview: React.FC = () => {
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-              Inventory Alert
+              {t("admin.overview.inventoryAlert")}
             </span>
             <div
               className={`h-8 w-8 rounded-lg flex items-center justify-center ${(metrics?.lowStockCount ?? 0) > 0
@@ -202,7 +204,7 @@ export const AdminOverview: React.FC = () => {
             {metrics?.lowStockCount ?? 0}
           </p>
           <p className="mt-1 text-[11px] text-gray-400">
-            Products at or below stock threshold
+            {t("admin.overview.belowThreshold")}
           </p>
         </div>
       </div>
@@ -213,31 +215,31 @@ export const AdminOverview: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-300">
-                <ShieldCheck className="w-3 h-3 text-green-400" /> Financial Profit & COGS
+                <ShieldCheck className="w-3 h-3 text-green-400" /> {t("admin.overview.profitBadge")}
               </span>
               <h2 className="mt-2 text-xl font-black tracking-tight">
-                Store Profitability Overview
+                {t("admin.overview.profitTitle")}
               </h2>
               <p className="mt-1 text-xs text-gray-400 max-w-xl">
-                Calculated by subtracting supplier cost prices (COGS) from verified customer sales revenue.
+                {t("admin.overview.profitDesc")}
               </p>
             </div>
 
             <div className="grid grid-cols-3 gap-6 bg-white/5 rounded-xl p-4 border border-white/10">
               <div>
-                <p className="text-[10px] uppercase font-bold text-gray-400">Total Sales</p>
+                <p className="text-[10px] uppercase font-bold text-gray-400">{t("admin.overview.totalSales")}</p>
                 <p className="text-base font-black text-white mt-0.5">
                   {formatPrice(profitReport.totalRevenue)}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] uppercase font-bold text-gray-400">Gross Profit</p>
+                <p className="text-[10px] uppercase font-bold text-gray-400">{t("admin.overview.grossProfit")}</p>
                 <p className="text-base font-black text-green-400 mt-0.5">
                   +{formatPrice(profitReport.grossProfit)}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] uppercase font-bold text-gray-400">Margin</p>
+                <p className="text-[10px] uppercase font-bold text-gray-400">{t("admin.overview.margin")}</p>
                 <p className="text-base font-black text-amber-300 mt-0.5">
                   {profitReport.grossMarginPercent.toFixed(1)}%
                 </p>
@@ -250,7 +252,7 @@ export const AdminOverview: React.FC = () => {
       {/* Order Status Breakdown */}
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">
-          Order Pipeline By Lifecycle Stage
+          {t("admin.overview.orderPipeline")}
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
           {Object.entries(metrics?.statusCounts ?? {}).map(([st, count]) => (
@@ -260,7 +262,11 @@ export const AdminOverview: React.FC = () => {
               className={`rounded-lg border p-3 transition hover:shadow-sm ${getStatusBadge(st)}`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase">{st}</span>
+                <span className="text-[10px] font-bold uppercase">
+                  {t(`admin.orders.statusLabels.${st}`) !== `admin.orders.statusLabels.${st}`
+                    ? t(`admin.orders.statusLabels.${st}`)
+                    : st}
+                </span>
                 <span className="rounded-full bg-white/70 px-1.5 py-0.2 text-[10px] font-black">
                   {count}
                 </span>
@@ -276,10 +282,10 @@ export const AdminOverview: React.FC = () => {
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-sm font-black text-[#15161d]">Last 7 Days Sales Trend</h3>
-              <p className="text-xs text-gray-400">Daily gross revenue across confirmed orders</p>
+              <h3 className="text-sm font-black text-[#15161d]">{t("admin.overview.salesTrendTitle")}</h3>
+              <p className="text-xs text-gray-400">{t("admin.overview.salesTrendSubtitle")}</p>
             </div>
-            <span className="text-xs font-bold text-gray-500">7-Day Total</span>
+            <span className="text-xs font-bold text-gray-500">{t("admin.overview.sevenDayTotal")}</span>
           </div>
 
           <div className="grid grid-cols-7 gap-2 pt-2">
@@ -296,7 +302,11 @@ export const AdminOverview: React.FC = () => {
                     <div
                       style={{ height: `${heightPct}%` }}
                       className="w-full bg-[#15161d] hover:bg-[#0077fe] transition rounded-md"
-                      title={`${day.date}: ${formatPrice(day.revenue)} (${day.orders} orders)`}
+                      title={t("admin.overview.ordersCountTooltip", {
+                        date: day.date,
+                        revenue: formatPrice(day.revenue),
+                        orders: day.orders
+                      })}
                     />
                   </div>
                   <span className="text-[10px] font-bold text-gray-500 uppercase">
@@ -314,12 +324,12 @@ export const AdminOverview: React.FC = () => {
         {/* Top Selling Products */}
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-black text-[#15161d]">Top Selling Phones</h3>
+            <h3 className="text-sm font-black text-[#15161d]">{t("admin.overview.topSelling")}</h3>
             <Link
               to="/admin/products"
               className="text-xs font-bold text-[#0077fe] hover:underline flex items-center gap-1"
             >
-              All products <ArrowRight className="w-3 h-3" />
+              {t("admin.overview.allProducts")} <ArrowRight className="w-3 h-3 rtl:rotate-180" />
             </Link>
           </div>
 
@@ -349,8 +359,10 @@ export const AdminOverview: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="text-right">
-                    <p className="text-xs font-black text-[#15161d]">{p.unitsSold} sold</p>
+                  <div className="text-end">
+                    <p className="text-xs font-black text-[#15161d]">
+                      {t("admin.overview.sold", { count: p.unitsSold })}
+                    </p>
                     <p className="text-[11px] text-green-600 font-bold">
                       {formatPrice(p.totalRevenue)}
                     </p>
@@ -360,7 +372,7 @@ export const AdminOverview: React.FC = () => {
             </div>
           ) : (
             <p className="text-xs text-gray-400 py-6 text-center">
-              No sales data recorded yet.
+              {t("admin.overview.noSalesData")}
             </p>
           )}
         </div>
@@ -369,7 +381,7 @@ export const AdminOverview: React.FC = () => {
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-black text-[#15161d]">Low Stock Alerts</h3>
+              <h3 className="text-sm font-black text-[#15161d]">{t("admin.overview.lowStockAlerts")}</h3>
               <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-[#0077fe]">
                 {metrics?.lowStockCount ?? 0}
               </span>
@@ -378,7 +390,7 @@ export const AdminOverview: React.FC = () => {
               to="/admin/products"
               className="text-xs font-bold text-[#0077fe] hover:underline flex items-center gap-1"
             >
-              Restock <ArrowRight className="w-3 h-3" />
+              {t("admin.overview.restock")} <ArrowRight className="w-3 h-3 rtl:rotate-180" />
             </Link>
           </div>
 
@@ -389,17 +401,19 @@ export const AdminOverview: React.FC = () => {
                   <div>
                     <p className="text-xs font-bold text-[#15161d] line-clamp-1">{p.title}</p>
                     <p className="text-[11px] text-gray-400">
-                      Threshold: {p.lowStockThreshold} units
+                      {t("admin.overview.threshold", { count: p.lowStockThreshold })}
                     </p>
                   </div>
-                  <div className="text-right">
+                  <div className="text-end">
                     <span
                       className={`inline-block px-2.5 py-1 rounded-md text-[11px] font-bold ${p.stock === 0
                           ? "bg-red-100 text-red-800"
                           : "bg-amber-100 text-amber-800"
                         }`}
                     >
-                      {p.stock === 0 ? "Out of Stock" : `${p.stock} units left`}
+                      {p.stock === 0
+                        ? t("admin.overview.outOfStock")
+                        : t("admin.overview.unitsLeft", { count: p.stock })}
                     </span>
                   </div>
                 </div>
@@ -408,8 +422,8 @@ export const AdminOverview: React.FC = () => {
           ) : (
             <div className="py-6 text-center">
               <CheckCircle className="w-6 h-6 text-green-500 mx-auto mb-1" />
-              <p className="text-xs font-bold text-[#15161d]">All inventory healthy</p>
-              <p className="text-[11px] text-gray-400">No products below warning thresholds.</p>
+              <p className="text-xs font-bold text-[#15161d]">{t("admin.overview.inventoryHealthy")}</p>
+              <p className="text-[11px] text-gray-400">{t("admin.overview.noLowStock")}</p>
             </div>
           )}
         </div>
@@ -419,27 +433,27 @@ export const AdminOverview: React.FC = () => {
       <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
         <div className="flex items-center justify-between p-5 border-b border-gray-100">
           <div>
-            <h3 className="text-sm font-black text-[#15161d]">Recent Orders</h3>
-            <p className="text-xs text-gray-400">Latest customer transactions placed through the store</p>
+            <h3 className="text-sm font-black text-[#15161d]">{t("admin.overview.recentOrders")}</h3>
+            <p className="text-xs text-gray-400">{t("admin.overview.recentOrdersDesc")}</p>
           </div>
           <Link
             to="/admin/orders"
             className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-50 transition"
           >
-            View All Orders
+            {t("admin.overview.viewAllOrders")}
           </Link>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-start border-collapse text-xs">
             <thead>
               <tr className="border-b border-gray-200 bg-[#fbfbfb] text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                <th className="py-3 px-5">Order #</th>
-                <th className="py-3 px-5">Customer</th>
-                <th className="py-3 px-5">Total</th>
-                <th className="py-3 px-5">Method</th>
-                <th className="py-3 px-5">Status</th>
-                <th className="py-3 px-5 text-right">Date</th>
+                <th className="py-3 px-5">{t("admin.overview.orderHash")}</th>
+                <th className="py-3 px-5">{t("admin.overview.customer")}</th>
+                <th className="py-3 px-5">{t("admin.overview.total")}</th>
+                <th className="py-3 px-5">{t("admin.overview.method")}</th>
+                <th className="py-3 px-5">{t("admin.common.status")}</th>
+                <th className="py-3 px-5 text-end">{t("admin.overview.date")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -465,18 +479,20 @@ export const AdminOverview: React.FC = () => {
                           order.status
                         )}`}
                       >
-                        {order.status}
+                        {t(`admin.orders.statusLabels.${order.status}`) !== `admin.orders.statusLabels.${order.status}`
+                          ? t(`admin.orders.statusLabels.${order.status}`)
+                          : order.status}
                       </span>
                     </td>
-                    <td className="py-3.5 px-5 text-right text-gray-400 text-[11px]">
-                      {new Date(order.createdAt).toLocaleDateString()}
+                    <td className="py-3.5 px-5 text-end text-gray-400 text-[11px]">
+                      {new Date(order.createdAt).toLocaleDateString(language === "ar" ? "ar-MA" : "fr-FR")}
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-gray-400">
-                    No orders placed yet.
+                    {t("admin.overview.noOrdersYet")}
                   </td>
                 </tr>
               )}
@@ -491,9 +507,9 @@ export const AdminOverview: React.FC = () => {
           <div className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-white shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between border-b border-gray-200 p-5 bg-[#15161d] text-white">
               <div>
-                <h3 className="text-lg font-black">Detailed Profit & Margin Report</h3>
+                <h3 className="text-lg font-black">{t("admin.overview.profitModalTitle")}</h3>
                 <p className="text-xs text-gray-400">
-                  Revenue, cost of goods sold (COGS), and unit margins per catalog product.
+                  {t("admin.overview.profitModalDesc")}
                 </p>
               </div>
               <button
@@ -506,27 +522,27 @@ export const AdminOverview: React.FC = () => {
 
             <div className="p-6 overflow-y-auto space-y-6">
               {/* Report Summary Cards */}
-              <div className="grid grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div className="rounded-xl border border-gray-200 p-4 bg-gray-50">
-                  <p className="text-[10px] uppercase font-bold text-gray-500">Gross Sales</p>
+                  <p className="text-[10px] uppercase font-bold text-gray-500">{t("admin.overview.grossSales")}</p>
                   <p className="text-xl font-black text-[#15161d] mt-1">
                     {formatPrice(profitReport.totalRevenue)}
                   </p>
                 </div>
                 <div className="rounded-xl border border-gray-200 p-4 bg-gray-50">
-                  <p className="text-[10px] uppercase font-bold text-gray-500">Total COGS (Cost)</p>
+                  <p className="text-[10px] uppercase font-bold text-gray-500">{t("admin.overview.totalCogs")}</p>
                   <p className="text-xl font-black text-rose-600 mt-1">
                     {formatPrice(profitReport.totalCost)}
                   </p>
                 </div>
                 <div className="rounded-xl border border-gray-200 p-4 bg-green-50 border-green-200">
-                  <p className="text-[10px] uppercase font-bold text-green-700">Gross Profit</p>
+                  <p className="text-[10px] uppercase font-bold text-green-700">{t("admin.overview.grossProfit")}</p>
                   <p className="text-xl font-black text-green-700 mt-1">
                     +{formatPrice(profitReport.grossProfit)}
                   </p>
                 </div>
                 <div className="rounded-xl border border-gray-200 p-4 bg-blue-50 border-blue-200">
-                  <p className="text-[10px] uppercase font-bold text-blue-700">Profit Margin</p>
+                  <p className="text-[10px] uppercase font-bold text-blue-700">{t("admin.overview.profitMargin")}</p>
                   <p className="text-xl font-black text-blue-700 mt-1">
                     {profitReport.grossMarginPercent.toFixed(1)}%
                   </p>
@@ -535,15 +551,15 @@ export const AdminOverview: React.FC = () => {
 
               {/* Product Profit Table */}
               <div className="rounded-xl border border-gray-200 overflow-hidden">
-                <table className="w-full text-left border-collapse text-xs">
+                <table className="w-full text-start border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-gray-200 bg-gray-50 text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                      <th className="py-3 px-4">Product</th>
-                      <th className="py-3 px-4">Supplier Cost</th>
-                      <th className="py-3 px-4">Retail Price</th>
-                      <th className="py-3 px-4">Unit Margin</th>
-                      <th className="py-3 px-4">Sold</th>
-                      <th className="py-3 px-4 text-right">Total Profit</th>
+                      <th className="py-3 px-4">{t("admin.overview.productCol")}</th>
+                      <th className="py-3 px-4">{t("admin.overview.supplierCost")}</th>
+                      <th className="py-3 px-4">{t("admin.overview.retailPrice")}</th>
+                      <th className="py-3 px-4">{t("admin.overview.unitMargin")}</th>
+                      <th className="py-3 px-4">{t("admin.overview.soldCol")}</th>
+                      <th className="py-3 px-4 text-end">{t("admin.overview.totalProfit")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
@@ -553,7 +569,7 @@ export const AdminOverview: React.FC = () => {
                           {item.title}
                           {item.supplier && (
                             <span className="block text-[10px] text-gray-400 font-normal">
-                              Supplier: {item.supplier}
+                              {t("admin.overview.supplierPrefix", { supplier: item.supplier })}
                             </span>
                           )}
                         </td>
@@ -565,7 +581,7 @@ export const AdminOverview: React.FC = () => {
                           </span>
                         </td>
                         <td className="py-3 px-4 font-bold">{item.unitsSold}</td>
-                        <td className="py-3 px-4 text-right font-black text-[#15161d]">
+                        <td className="py-3 px-4 text-end font-black text-[#15161d]">
                           {formatPrice(item.totalProfit)}
                         </td>
                       </tr>
@@ -580,7 +596,7 @@ export const AdminOverview: React.FC = () => {
                 onClick={() => setShowProfitModal(false)}
                 className="rounded-lg bg-[#15161d] px-5 py-2 text-xs font-bold uppercase text-white hover:bg-black transition"
               >
-                Close Report
+                {t("admin.overview.closeReport")}
               </button>
             </div>
           </div>

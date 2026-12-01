@@ -16,9 +16,11 @@ import {
 import { api, ApiError } from "../../api";
 import { Coupon } from "../../types";
 import { useSettings } from "../../context/SettingsContext";
+import { useLanguage } from "../../context/LanguageContext";
 
 export const AdminCoupons: React.FC = () => {
   const { formatPrice } = useSettings();
+  const { t, language, currencySymbol } = useLanguage();
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState<"all" | "active" | "inactive">("all");
@@ -65,12 +67,12 @@ export const AdminCoupons: React.FC = () => {
     } catch (err: any) {
       setNotification({
         type: "error",
-        message: err instanceof ApiError ? err.message : "Failed to load coupons"
+        message: err instanceof ApiError ? err.message : t("admin.coupons.loadFailed")
       });
     } finally {
       setLoading(false);
     }
-  }, [searchQuery, filterStatus]);
+  }, [searchQuery, filterStatus, t]);
 
   useEffect(() => {
     fetchCoupons();
@@ -110,18 +112,18 @@ export const AdminCoupons: React.FC = () => {
 
     const cleanCode = code.trim().toUpperCase();
     if (!cleanCode) {
-      setModalError("Coupon code is required");
+      setModalError(t("admin.coupons.codeRequired"));
       return;
     }
 
     const numValue = Number(discountValue);
     if (isNaN(numValue) || numValue <= 0) {
-      setModalError("Discount value must be a positive number");
+      setModalError(t("admin.coupons.valuePositive"));
       return;
     }
 
     if (discountType === "PERCENTAGE" && numValue > 100) {
-      setModalError("Percentage discount cannot exceed 100%");
+      setModalError(t("admin.coupons.percentMax"));
       return;
     }
 
@@ -143,20 +145,20 @@ export const AdminCoupons: React.FC = () => {
         await api.put(`/api/admin/coupons/${editingCoupon.id}`, payload);
         setNotification({
           type: "success",
-          message: `Coupon "${cleanCode}" updated successfully.`
+          message: t("admin.coupons.updatedSuccess", { code: cleanCode })
         });
       } else {
         await api.post("/api/admin/coupons", payload);
         setNotification({
           type: "success",
-          message: `Coupon "${cleanCode}" created successfully.`
+          message: t("admin.coupons.createdSuccess", { code: cleanCode })
         });
       }
 
       setModalOpen(false);
       fetchCoupons();
     } catch (err: any) {
-      setModalError(err instanceof ApiError ? err.message : "Failed to save coupon.");
+      setModalError(err instanceof ApiError ? err.message : t("admin.coupons.saveFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -171,13 +173,13 @@ export const AdminCoupons: React.FC = () => {
     } catch (err: any) {
       setNotification({
         type: "error",
-        message: err instanceof ApiError ? err.message : "Failed to toggle status."
+        message: err instanceof ApiError ? err.message : t("admin.coupons.toggleFailed")
       });
     }
   };
 
   const handleDeleteCoupon = async (id: number, couponCode: string) => {
-    if (!window.confirm(`Are you sure you want to delete coupon code "${couponCode}"?`)) {
+    if (!window.confirm(t("admin.coupons.confirmDelete", { code: couponCode }))) {
       return;
     }
 
@@ -185,13 +187,13 @@ export const AdminCoupons: React.FC = () => {
       await api.delete(`/api/admin/coupons/${id}`);
       setNotification({
         type: "success",
-        message: `Coupon "${couponCode}" deleted successfully.`
+        message: t("admin.coupons.deletedSuccess", { code: couponCode })
       });
       fetchCoupons();
     } catch (err: any) {
       setNotification({
         type: "error",
-        message: err instanceof ApiError ? err.message : "Failed to delete coupon."
+        message: err instanceof ApiError ? err.message : t("admin.coupons.deleteFailed")
       });
     }
   };
@@ -202,13 +204,13 @@ export const AdminCoupons: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#0077fe]">
-            Promotions & Discounts
+            {t("admin.coupons.badge")}
           </p>
           <h1 className="mt-1 text-2xl font-black tracking-tight text-[#15161d]">
-            Discount Coupons
+            {t("admin.coupons.title")}
           </h1>
           <p className="text-xs text-gray-500 mt-0.5">
-            Create percentage or fixed-amount promotional codes for checkout discounts.
+            {t("admin.coupons.subtitle")}
           </p>
         </div>
 
@@ -218,14 +220,14 @@ export const AdminCoupons: React.FC = () => {
             className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-xs font-bold text-gray-700 hover:bg-gray-50 transition"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-            Refresh
+            {t("admin.common.refresh")}
           </button>
           <button
             onClick={openCreateModal}
             className="inline-flex items-center gap-2 rounded-lg bg-[#0077fe] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#b0001e] transition shadow-sm"
           >
             <Plus className="w-4 h-4" />
-            Add Coupon
+            {t("admin.coupons.addCoupon")}
           </button>
         </div>
       </div>
@@ -260,7 +262,7 @@ export const AdminCoupons: React.FC = () => {
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-              Total Coupons
+              {t("admin.coupons.totalCoupons")}
             </span>
             <div className="h-9 w-9 rounded-lg bg-blue-50 text-[#0077fe] flex items-center justify-center">
               <Tag className="w-4 h-4" />
@@ -270,14 +272,14 @@ export const AdminCoupons: React.FC = () => {
             {stats.totalCoupons}
           </p>
           <p className="mt-1 text-[11px] text-gray-400">
-            Total promotional voucher codes configured
+            {t("admin.coupons.totalCouponsDesc")}
           </p>
         </div>
 
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-              Active Campaigns
+              {t("admin.coupons.activeCampaigns")}
             </span>
             <div className="h-9 w-9 rounded-lg bg-green-50 text-green-700 flex items-center justify-center">
               <CheckCircle className="w-4 h-4" />
@@ -287,14 +289,14 @@ export const AdminCoupons: React.FC = () => {
             {stats.activeCoupons}
           </p>
           <p className="mt-1 text-[11px] text-gray-400">
-            Live codes ready to redeem at checkout
+            {t("admin.coupons.activeCampaignsDesc")}
           </p>
         </div>
 
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-              Total Redemptions
+              {t("admin.coupons.totalRedemptions")}
             </span>
             <div className="h-9 w-9 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center">
               <DollarSign className="w-4 h-4" />
@@ -304,7 +306,7 @@ export const AdminCoupons: React.FC = () => {
             {stats.totalUsed}
           </p>
           <p className="mt-1 text-[11px] text-gray-400">
-            Customer order checkouts with applied discount
+            {t("admin.coupons.totalRedemptionsDesc")}
           </p>
         </div>
       </div>
@@ -321,19 +323,23 @@ export const AdminCoupons: React.FC = () => {
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                 }`}
             >
-              {tab}
+              {tab === "all"
+                ? t("admin.coupons.tabAll")
+                : tab === "active"
+                  ? t("admin.coupons.tabActive")
+                  : t("admin.coupons.tabInactive")}
             </button>
           ))}
         </div>
 
         <div className="relative min-w-[240px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search coupon code..."
-            className="w-full pl-9 pr-4 py-2 text-xs rounded-lg border border-gray-200 focus:outline-none focus:border-[#0077fe]"
+            placeholder={t("admin.coupons.searchPlaceholder")}
+            className="w-full ps-9 pe-4 py-2 text-xs rounded-lg border border-gray-200 focus:outline-none focus:border-[#0077fe]"
           />
         </div>
       </div>
@@ -341,16 +347,16 @@ export const AdminCoupons: React.FC = () => {
       {/* Coupons Table */}
       <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full text-start border-collapse">
             <thead>
               <tr className="border-b border-gray-200 bg-[#fbfbfb] text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                <th className="py-3 px-5">Coupon Code</th>
-                <th className="py-3 px-5">Discount</th>
-                <th className="py-3 px-5">Min Order</th>
-                <th className="py-3 px-5">Usage</th>
-                <th className="py-3 px-5">Expiry</th>
-                <th className="py-3 px-5 text-center">Status</th>
-                <th className="py-3 px-5 text-right">Actions</th>
+                <th className="py-3 px-5">{t("admin.coupons.colCode")}</th>
+                <th className="py-3 px-5">{t("admin.coupons.colDiscount")}</th>
+                <th className="py-3 px-5">{t("admin.coupons.colMinOrder")}</th>
+                <th className="py-3 px-5">{t("admin.coupons.colUsage")}</th>
+                <th className="py-3 px-5">{t("admin.coupons.colExpiry")}</th>
+                <th className="py-3 px-5 text-center">{t("admin.coupons.colStatus")}</th>
+                <th className="py-3 px-5 text-end">{t("admin.coupons.colActions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-xs">
@@ -358,16 +364,16 @@ export const AdminCoupons: React.FC = () => {
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto text-[#0077fe] mb-2" />
-                    Loading coupons...
+                    {t("admin.coupons.loading")}
                   </td>
                 </tr>
               ) : coupons.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-500">
                     <Tag className="w-8 h-8 mx-auto text-gray-300 mb-2" />
-                    <p className="font-bold text-[#15161d]">No coupons created yet</p>
+                    <p className="font-bold text-[#15161d]">{t("admin.coupons.emptyTitle")}</p>
                     <p className="text-[11px] text-gray-400 mt-1">
-                      Click "Add Coupon" above to launch a new promotion.
+                      {t("admin.coupons.emptyDesc")}
                     </p>
                   </td>
                 </tr>
@@ -387,19 +393,19 @@ export const AdminCoupons: React.FC = () => {
                       <td className="py-3.5 px-5">
                         <div className="font-bold text-[#15161d]">
                           {coupon.discountType === "PERCENTAGE"
-                            ? `${coupon.discountValue}% OFF`
-                            : `${formatPrice(coupon.discountValue)} OFF`}
+                            ? `${coupon.discountValue}% ${t("admin.coupons.offSuffix")}`
+                            : `${formatPrice(coupon.discountValue)} ${t("admin.coupons.offSuffix")}`}
                         </div>
                         {coupon.maxDiscount && (
                           <span className="text-[10px] text-gray-400">
-                            (Capped at {formatPrice(coupon.maxDiscount)})
+                            {t("admin.coupons.cappedAt", { amount: formatPrice(coupon.maxDiscount) })}
                           </span>
                         )}
                       </td>
                       <td className="py-3.5 px-5 text-gray-600">
                         {coupon.minOrderAmount
                           ? formatPrice(coupon.minOrderAmount)
-                          : "No minimum"}
+                          : t("admin.coupons.noMinimum")}
                       </td>
                       <td className="py-3.5 px-5">
                         <span className="font-bold text-gray-900">{coupon.usedCount}</span>
@@ -408,8 +414,8 @@ export const AdminCoupons: React.FC = () => {
                           / {coupon.usageLimit ? coupon.usageLimit : "∞"}
                         </span>
                         {isExhausted && (
-                          <span className="ml-2 text-[10px] font-bold text-red-600">
-                            Exhausted
+                          <span className="ms-2 text-[10px] font-bold text-red-600">
+                            {t("admin.coupons.exhausted")}
                           </span>
                         )}
                       </td>
@@ -418,16 +424,16 @@ export const AdminCoupons: React.FC = () => {
                           <div>
                             <div className="flex items-center gap-1 text-[11px] text-gray-600">
                               <Calendar className="w-3 h-3 text-gray-400" />
-                              <span>{new Date(coupon.expiresAt).toLocaleDateString()}</span>
+                              <span>{new Date(coupon.expiresAt).toLocaleDateString(language === "ar" ? "ar-MA" : "fr-MA")}</span>
                             </div>
                             {isExpired && (
                               <span className="inline-block rounded bg-red-100 text-red-700 text-[9px] font-bold uppercase px-1.5 py-0.2 mt-0.5">
-                                Expired
+                                {t("admin.coupons.expired")}
                               </span>
                             )}
                           </div>
                         ) : (
-                          <span className="text-gray-400 text-[11px]">Never</span>
+                          <span className="text-gray-400 text-[11px]">{t("admin.coupons.never")}</span>
                         )}
                       </td>
                       <td className="py-3.5 px-5 text-center">
@@ -436,7 +442,7 @@ export const AdminCoupons: React.FC = () => {
                           onClick={() => handleToggleActive(coupon)}
                           className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${coupon.isActive && !isExpired ? "bg-green-600" : "bg-gray-300"
                             }`}
-                          title={coupon.isActive ? "Deactivate" : "Activate"}
+                          title={coupon.isActive ? t("admin.coupons.deactivate") : t("admin.coupons.activate")}
                         >
                           <span
                             className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${coupon.isActive && !isExpired ? "translate-x-4" : "translate-x-0"
@@ -444,19 +450,19 @@ export const AdminCoupons: React.FC = () => {
                           />
                         </button>
                       </td>
-                      <td className="py-3.5 px-5 text-right">
+                      <td className="py-3.5 px-5 text-end">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => openEditModal(coupon)}
                             className="p-1.5 text-gray-500 hover:text-[#15161d] hover:bg-gray-100 rounded-lg transition"
-                            title="Edit coupon"
+                            title={t("admin.coupons.editTooltip")}
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDeleteCoupon(coupon.id, coupon.code)}
                             className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition"
-                            title="Delete coupon"
+                            title={t("admin.coupons.deleteTooltip")}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -481,7 +487,9 @@ export const AdminCoupons: React.FC = () => {
                   <Tag className="w-4 h-4" />
                 </div>
                 <h3 className="text-base font-black text-[#15161d]">
-                  {editingCoupon ? `Edit Coupon "${editingCoupon.code}"` : "Create New Coupon"}
+                  {editingCoupon
+                    ? t("admin.coupons.modalEditTitle", { code: editingCoupon.code })
+                    : t("admin.coupons.modalCreateTitle")}
                 </h3>
               </div>
               <button
@@ -501,14 +509,14 @@ export const AdminCoupons: React.FC = () => {
             <form onSubmit={handleSaveCoupon} className="mt-4 space-y-4">
               <div>
                 <label className="block text-[11px] font-bold uppercase text-gray-700">
-                  Coupon Code *
+                  {t("admin.coupons.codeLabel")}
                 </label>
                 <input
                   type="text"
                   required
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
-                  placeholder="e.g. JABOUR10, SUMMER50, WELCOME"
+                  placeholder={t("admin.coupons.codePlaceholder")}
                   className="mt-1 w-full rounded-lg border border-gray-200 p-2.5 font-mono text-xs uppercase tracking-wider font-bold focus:border-[#0077fe] focus:outline-none"
                 />
               </div>
@@ -516,7 +524,7 @@ export const AdminCoupons: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-gray-700">
-                    Discount Type *
+                    {t("admin.coupons.discountTypeLabel")}
                   </label>
                   <select
                     value={discountType}
@@ -525,13 +533,13 @@ export const AdminCoupons: React.FC = () => {
                     }
                     className="mt-1 w-full rounded-lg border border-gray-200 p-2.5 text-xs font-semibold focus:border-[#0077fe] focus:outline-none"
                   >
-                    <option value="PERCENTAGE">Percentage (%)</option>
-                    <option value="FIXED">Fixed Amount ($)</option>
+                    <option value="PERCENTAGE">{t("admin.coupons.percentageOption")}</option>
+                    <option value="FIXED">{t("admin.coupons.fixedOption", { currency: currencySymbol })}</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-gray-700">
-                    Discount Value *
+                    {t("admin.coupons.discountValueLabel")}
                   </label>
                   <div className="relative mt-1">
                     <input
@@ -543,10 +551,10 @@ export const AdminCoupons: React.FC = () => {
                       value={discountValue}
                       onChange={(e) => setDiscountValue(e.target.value)}
                       placeholder={discountType === "PERCENTAGE" ? "15" : "20.00"}
-                      className="w-full rounded-lg border border-gray-200 p-2.5 pr-8 text-xs font-bold focus:border-[#0077fe] focus:outline-none"
+                      className="w-full rounded-lg border border-gray-200 p-2.5 pe-8 text-xs font-bold focus:border-[#0077fe] focus:outline-none"
                     />
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs pointer-events-none">
-                      {discountType === "PERCENTAGE" ? "%" : "$"}
+                    <div className="absolute end-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs pointer-events-none">
+                      {discountType === "PERCENTAGE" ? "%" : currencySymbol}
                     </div>
                   </div>
                 </div>
@@ -555,7 +563,7 @@ export const AdminCoupons: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-gray-700">
-                    Min Order Subtotal ($)
+                    {t("admin.coupons.minOrderLabel", { currency: currencySymbol })}
                   </label>
                   <input
                     type="number"
@@ -563,13 +571,13 @@ export const AdminCoupons: React.FC = () => {
                     min="0"
                     value={minOrderAmount}
                     onChange={(e) => setMinOrderAmount(e.target.value)}
-                    placeholder="Optional (e.g. 50)"
+                    placeholder={t("admin.coupons.minOrderPlaceholder")}
                     className="mt-1 w-full rounded-lg border border-gray-200 p-2.5 text-xs focus:border-[#0077fe] focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-gray-700">
-                    Max Discount Cap ($)
+                    {t("admin.coupons.maxDiscountLabel", { currency: currencySymbol })}
                   </label>
                   <input
                     type="number"
@@ -578,7 +586,7 @@ export const AdminCoupons: React.FC = () => {
                     disabled={discountType === "FIXED"}
                     value={maxDiscount}
                     onChange={(e) => setMaxDiscount(e.target.value)}
-                    placeholder={discountType === "FIXED" ? "N/A" : "Optional (e.g. 30)"}
+                    placeholder={discountType === "FIXED" ? t("admin.coupons.na") : t("admin.coupons.maxDiscountPlaceholder")}
                     className="mt-1 w-full rounded-lg border border-gray-200 p-2.5 text-xs focus:border-[#0077fe] focus:outline-none disabled:bg-gray-100 disabled:opacity-60"
                   />
                 </div>
@@ -587,20 +595,20 @@ export const AdminCoupons: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-gray-700">
-                    Total Usage Limit
+                    {t("admin.coupons.usageLimitLabel")}
                   </label>
                   <input
                     type="number"
                     min="1"
                     value={usageLimit}
                     onChange={(e) => setUsageLimit(e.target.value)}
-                    placeholder="Unlimited if empty"
+                    placeholder={t("admin.coupons.usageLimitPlaceholder")}
                     className="mt-1 w-full rounded-lg border border-gray-200 p-2.5 text-xs focus:border-[#0077fe] focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-gray-700">
-                    Expiry Date
+                    {t("admin.coupons.expiryDateLabel")}
                   </label>
                   <input
                     type="datetime-local"
@@ -620,7 +628,7 @@ export const AdminCoupons: React.FC = () => {
                   className="h-4 w-4 rounded text-[#0077fe] focus:ring-[#0077fe]"
                 />
                 <label htmlFor="isActive" className="text-xs font-bold text-gray-700 cursor-pointer">
-                  Activate coupon immediately upon saving
+                  {t("admin.coupons.activateImmediately")}
                 </label>
               </div>
 
@@ -630,7 +638,7 @@ export const AdminCoupons: React.FC = () => {
                   onClick={() => setModalOpen(false)}
                   className="rounded-lg border border-gray-200 px-4 py-2.5 text-xs font-bold text-gray-600 hover:bg-gray-50 transition"
                 >
-                  Cancel
+                  {t("admin.common.cancel")}
                 </button>
                 <button
                   type="submit"
@@ -638,7 +646,7 @@ export const AdminCoupons: React.FC = () => {
                   className="inline-flex items-center gap-2 rounded-lg bg-[#0077fe] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#b0001e] transition disabled:opacity-50"
                 >
                   {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  {editingCoupon ? "Save Changes" : "Create Coupon"}
+                  {editingCoupon ? t("admin.common.saveChanges") : t("admin.coupons.createCouponBtn")}
                 </button>
               </div>
             </form>

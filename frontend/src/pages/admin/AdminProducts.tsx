@@ -24,6 +24,7 @@ import { api, ApiError } from "../../api";
 import { Product } from "../../types";
 import { useCategories } from "../../context/CategoryContext";
 import { useSettings } from "../../context/SettingsContext";
+import { useLanguage } from "../../context/LanguageContext";
 
 interface ProductFormData {
   id?: number;
@@ -91,6 +92,13 @@ const INITIAL_FORM: ProductFormData = {
 export const AdminProducts: React.FC = () => {
   const { categories, refreshCategories } = useCategories();
   const { formatPrice } = useSettings();
+  const { t, currencySymbol } = useLanguage();
+
+  const conditionLabel = (condition: string) => {
+    if (condition === "REFURBISHED") return t("admin.products.conditionRefurbished");
+    if (condition === "USED") return t("admin.products.conditionUsed");
+    return t("admin.products.conditionNew");
+  };
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -166,11 +174,11 @@ export const AdminProducts: React.FC = () => {
         setKpis(res.kpis);
       }
     } catch (err: any) {
-      setError(err instanceof ApiError ? err.message : "Failed to load products");
+      setError(err instanceof ApiError ? err.message : t("admin.products.loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [page, search, categoryFilter, statusFilter, sortBy, sortOrder]);
+  }, [page, search, categoryFilter, statusFilter, sortBy, sortOrder, t]);
 
   useEffect(() => {
     fetchProducts();
@@ -236,10 +244,15 @@ export const AdminProducts: React.FC = () => {
       setProducts((prev) =>
         prev.map((p) => (p.id === product.id ? { ...p, isActive: nextActive } : p))
       );
-      setSuccessMessage(`Product "${product.title}" is now ${nextActive ? "Active" : "Draft"}.`);
+      setSuccessMessage(
+        t("admin.products.toggledStatus", {
+          title: product.title,
+          state: nextActive ? t("admin.common.active") : t("admin.common.inactive")
+        })
+      );
       setTimeout(() => setSuccessMessage(""), 3000);
     } catch (err: any) {
-      setError(err instanceof ApiError ? err.message : "Failed to toggle active status");
+      setError(err instanceof ApiError ? err.message : t("admin.products.toggleStatusFailed"));
     }
   };
 
@@ -251,10 +264,14 @@ export const AdminProducts: React.FC = () => {
       setProducts((prev) =>
         prev.map((p) => (p.id === product.id ? { ...p, isFeatured: nextFeatured, featured: nextFeatured } : p))
       );
-      setSuccessMessage(`Product "${product.title}" ${nextFeatured ? "marked as Featured" : "removed from Featured"}.`);
+      setSuccessMessage(
+        nextFeatured
+          ? t("admin.products.markedFeatured", { title: product.title })
+          : t("admin.products.removedFeatured", { title: product.title })
+      );
       setTimeout(() => setSuccessMessage(""), 3000);
     } catch (err: any) {
-      setError(err instanceof ApiError ? err.message : "Failed to toggle featured status");
+      setError(err instanceof ApiError ? err.message : t("admin.products.toggleFeaturedFailed"));
     }
   };
 
@@ -264,10 +281,10 @@ export const AdminProducts: React.FC = () => {
       const res = await api.post<{ success: boolean; product: Product; message: string }>(
         `/api/admin/products/${product.id}/duplicate`
       );
-      setSuccessMessage(`Product duplicated: "${res.product.title}" saved as Draft.`);
+      setSuccessMessage(t("admin.products.duplicatedMsg", { title: res.product.title }));
       fetchProducts();
     } catch (err: any) {
-      setError(err instanceof ApiError ? err.message : "Failed to duplicate product");
+      setError(err instanceof ApiError ? err.message : t("admin.products.duplicateFailed"));
     }
   };
 
@@ -293,7 +310,7 @@ export const AdminProducts: React.FC = () => {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Image upload failed");
+        throw new Error(data.error || t("admin.products.uploadFailed"));
       }
 
       if (data.urls && Array.isArray(data.urls)) {
@@ -303,7 +320,7 @@ export const AdminProducts: React.FC = () => {
         }));
       }
     } catch (err: any) {
-      setFormError(err.message || "Failed to upload images");
+      setFormError(err.message || t("admin.products.uploadFailed"));
     } finally {
       setUploadingImage(false);
       // Reset input
@@ -380,14 +397,14 @@ export const AdminProducts: React.FC = () => {
 
     // Validation
     if (!formData.title.trim()) {
-      setFormError("Product title is required.");
+      setFormError(t("admin.products.titleRequired"));
       setActiveTab("basic");
       return;
     }
 
     const priceNum = parseFloat(formData.price);
     if (isNaN(priceNum) || priceNum <= 0) {
-      setFormError("Selling price must be greater than 0.");
+      setFormError(t("admin.products.priceInvalid"));
       setActiveTab("pricing");
       return;
     }
@@ -395,7 +412,7 @@ export const AdminProducts: React.FC = () => {
     const compareNum = formData.compare.trim() ? parseFloat(formData.compare) : null;
     if (compareNum !== null) {
       if (isNaN(compareNum) || compareNum <= priceNum) {
-        setFormError("Compare at price (original price) must be strictly greater than the selling price.");
+        setFormError(t("admin.products.compareInvalid"));
         setActiveTab("pricing");
         return;
       }
@@ -403,14 +420,14 @@ export const AdminProducts: React.FC = () => {
 
     const catIdNum = parseInt(formData.categoryId, 10);
     if (isNaN(catIdNum) || catIdNum <= 0) {
-      setFormError("Please select a valid category.");
+      setFormError(t("admin.products.categoryInvalid"));
       setActiveTab("basic");
       return;
     }
 
     const stockNum = parseInt(formData.stock, 10);
     if (isNaN(stockNum) || stockNum < 0) {
-      setFormError("Stock quantity cannot be negative.");
+      setFormError(t("admin.products.stockInvalid"));
       setActiveTab("pricing");
       return;
     }
@@ -452,19 +469,19 @@ export const AdminProducts: React.FC = () => {
       if (formMode === "create") {
         if (formData.handle.trim()) payload.handle = formData.handle.trim();
         await api.post("/api/admin/products", payload);
-        setSuccessMessage(`Product "${formData.title}" created successfully!`);
+        setSuccessMessage(t("admin.products.createdMsg", { title: formData.title }));
       } else {
         if (formData.regenerateHandle) payload.regenerateHandle = true;
         else if (formData.handle.trim()) payload.handle = formData.handle.trim();
         await api.put(`/api/admin/products/${formData.id}`, payload);
-        setSuccessMessage(`Product "${formData.title}" updated successfully!`);
+        setSuccessMessage(t("admin.products.updatedMsg", { title: formData.title }));
       }
 
       setIsModalOpen(false);
       fetchProducts();
       refreshCategories();
     } catch (err: any) {
-      setFormError(err instanceof ApiError ? err.message : "Failed to save product");
+      setFormError(err instanceof ApiError ? err.message : t("admin.products.saveFailed"));
     } finally {
       setFormSubmitting(false);
     }
@@ -487,7 +504,7 @@ export const AdminProducts: React.FC = () => {
       setDeleteModalProduct(null);
       fetchProducts();
     } catch (err: any) {
-      setError(err instanceof ApiError ? err.message : "Failed to delete product");
+      setError(err instanceof ApiError ? err.message : t("admin.products.deleteFailed"));
     } finally {
       setDeleteLoading(false);
     }
@@ -498,7 +515,7 @@ export const AdminProducts: React.FC = () => {
     if (selectedIds.length === 0) return;
 
     if (action === "delete") {
-      if (!window.confirm(`Are you sure you want to delete ${selectedIds.length} selected product(s)? Products with existing customer orders will be safely archived instead.`)) {
+      if (!window.confirm(t("admin.products.bulkConfirmDelete", { count: selectedIds.length }))) {
         return;
       }
     }
@@ -513,7 +530,7 @@ export const AdminProducts: React.FC = () => {
       setSelectedIds([]);
       fetchProducts();
     } catch (err: any) {
-      setError(err instanceof ApiError ? err.message : "Failed to perform bulk action");
+      setError(err instanceof ApiError ? err.message : t("admin.products.bulkFailed"));
     } finally {
       setBulkActionLoading(false);
     }
@@ -574,10 +591,10 @@ export const AdminProducts: React.FC = () => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-black uppercase tracking-tight text-[#15161d]">
-            Product Catalog
+            {t("admin.products.title")}
           </h1>
           <p className="text-sm text-gray-500">
-            Manage your store inventory, phone specifications, stock alerts, and pricing.
+            {t("admin.products.subtitle")}
           </p>
         </div>
         <div className="flex items-center space-x-3">
@@ -588,7 +605,7 @@ export const AdminProducts: React.FC = () => {
             className="inline-flex items-center space-x-2 rounded border border-gray-300 bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-gray-700 hover:bg-gray-50 shadow-sm disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-            <span>Refresh</span>
+            <span>{t("admin.common.refresh")}</span>
           </button>
           <button
             type="button"
@@ -596,7 +613,7 @@ export const AdminProducts: React.FC = () => {
             className="inline-flex items-center space-x-2 rounded bg-[#0077fe] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-[#b0001e] transition-colors"
           >
             <Plus className="h-4 w-4" />
-            <span>Add Product</span>
+            <span>{t("admin.products.addProduct")}</span>
           </button>
         </div>
       </div>
@@ -605,28 +622,28 @@ export const AdminProducts: React.FC = () => {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-lg bg-white p-4 shadow-sm border border-gray-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-500">Total Products</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-gray-500">{t("admin.products.totalProducts")}</span>
             <Package className="h-4 w-4 text-gray-400" />
           </div>
           <p className="mt-2 text-2xl font-black text-gray-900">{kpis.total}</p>
         </div>
         <div className="rounded-lg bg-white p-4 shadow-sm border border-gray-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-green-600">Active / Live</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-green-600">{t("admin.products.activeLive")}</span>
             <div className="h-2.5 w-2.5 rounded-full bg-green-500" />
           </div>
           <p className="mt-2 text-2xl font-black text-gray-900">{kpis.active}</p>
         </div>
         <div className="rounded-lg bg-white p-4 shadow-sm border border-gray-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-600">Low Stock (≤5)</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-amber-600">{t("admin.products.lowStockKpi")}</span>
             <AlertTriangle className="h-4 w-4 text-amber-500" />
           </div>
           <p className="mt-2 text-2xl font-black text-amber-600">{kpis.lowStock}</p>
         </div>
         <div className="rounded-lg bg-white p-4 shadow-sm border border-gray-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-red-600">Out of Stock (0)</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-red-600">{t("admin.products.outOfStockKpi")}</span>
             <span className="flex h-2 w-2 rounded-full bg-red-600" />
           </div>
           <p className="mt-2 text-2xl font-black text-red-600">{kpis.outOfStock}</p>
@@ -637,7 +654,7 @@ export const AdminProducts: React.FC = () => {
       <div className="flex flex-col gap-3 rounded-lg bg-white p-4 shadow-sm border border-gray-200 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-1 items-center space-x-2">
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               value={search}
@@ -645,8 +662,8 @@ export const AdminProducts: React.FC = () => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search title, brand, SKU, or slug..."
-              className="w-full rounded border border-gray-300 pl-9 pr-4 py-2 text-xs focus:border-[#0077fe] focus:outline-none"
+              placeholder={t("admin.products.searchPlaceholder")}
+              className="w-full rounded border border-gray-300 ps-9 pe-4 py-2 text-xs focus:border-[#0077fe] focus:outline-none"
             />
           </div>
           {search && (
@@ -658,7 +675,7 @@ export const AdminProducts: React.FC = () => {
               }}
               className="text-xs text-gray-500 hover:text-gray-800"
             >
-              Clear
+              {t("admin.common.clear")}
             </button>
           )}
         </div>
@@ -675,7 +692,7 @@ export const AdminProducts: React.FC = () => {
               }}
               className="rounded border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-700 focus:border-[#0077fe] focus:outline-none"
             >
-              <option value="">All Categories</option>
+              <option value="">{t("admin.products.allCategories")}</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -693,12 +710,12 @@ export const AdminProducts: React.FC = () => {
             }}
             className="rounded border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-700 focus:border-[#0077fe] focus:outline-none"
           >
-            <option value="all">Status: All (Active & Draft)</option>
-            <option value="active">Active Only</option>
-            <option value="draft">Draft Only</option>
-            <option value="low_stock">Low Stock (≤5)</option>
-            <option value="out_of_stock">Out of Stock (0)</option>
-            <option value="archived">Archived Products</option>
+            <option value="all">{t("admin.products.statusAll")}</option>
+            <option value="active">{t("admin.products.statusActive")}</option>
+            <option value="draft">{t("admin.products.statusDraft")}</option>
+            <option value="low_stock">{t("admin.products.statusLowStock")}</option>
+            <option value="out_of_stock">{t("admin.products.statusOutOfStock")}</option>
+            <option value="archived">{t("admin.products.statusArchived")}</option>
           </select>
 
           {/* Sort By */}
@@ -712,13 +729,13 @@ export const AdminProducts: React.FC = () => {
             }}
             className="rounded border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-700 focus:border-[#0077fe] focus:outline-none"
           >
-            <option value="createdAt-desc">Newest First</option>
-            <option value="createdAt-asc">Oldest First</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-            <option value="stock-asc">Stock: Low to High</option>
-            <option value="stock-desc">Stock: High to Low</option>
-            <option value="title-asc">Title: A-Z</option>
+            <option value="createdAt-desc">{t("admin.products.sortNewest")}</option>
+            <option value="createdAt-asc">{t("admin.products.sortOldest")}</option>
+            <option value="price-asc">{t("admin.products.sortPriceAsc")}</option>
+            <option value="price-desc">{t("admin.products.sortPriceDesc")}</option>
+            <option value="stock-asc">{t("admin.products.sortStockAsc")}</option>
+            <option value="stock-desc">{t("admin.products.sortStockDesc")}</option>
+            <option value="title-asc">{t("admin.products.sortTitleAsc")}</option>
           </select>
         </div>
       </div>
@@ -728,7 +745,7 @@ export const AdminProducts: React.FC = () => {
         <div className="flex items-center justify-between rounded-lg bg-blue-50 px-4 py-3 border border-blue-200">
           <div className="flex items-center space-x-2 text-xs font-bold text-blue-900">
             <CheckSquare className="h-4 w-4 text-blue-600" />
-            <span>{selectedIds.length} product(s) selected</span>
+            <span>{t("admin.products.selectedCount", { count: selectedIds.length })}</span>
           </div>
           <div className="flex items-center space-x-2">
             <button
@@ -737,7 +754,7 @@ export const AdminProducts: React.FC = () => {
               onClick={() => handleBulkAction("activate")}
               className="rounded bg-white px-2.5 py-1 text-xs font-semibold text-green-700 border border-green-300 hover:bg-green-50 shadow-sm"
             >
-              Activate
+              {t("admin.products.activate")}
             </button>
             <button
               type="button"
@@ -745,7 +762,7 @@ export const AdminProducts: React.FC = () => {
               onClick={() => handleBulkAction("deactivate")}
               className="rounded bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 border border-gray-300 hover:bg-gray-50 shadow-sm"
             >
-              Deactivate
+              {t("admin.products.deactivate")}
             </button>
             <button
               type="button"
@@ -753,14 +770,14 @@ export const AdminProducts: React.FC = () => {
               onClick={() => handleBulkAction("delete")}
               className="rounded bg-white px-2.5 py-1 text-xs font-semibold text-red-600 border border-red-300 hover:bg-red-50 shadow-sm"
             >
-              Delete / Archive
+              {t("admin.products.deleteArchive")}
             </button>
             <button
               type="button"
               onClick={() => setSelectedIds([])}
-              className="ml-2 text-xs text-gray-500 hover:text-gray-800"
+              className="ms-2 text-xs text-gray-500 hover:text-gray-800"
             >
-              Cancel
+              {t("admin.common.cancel")}
             </button>
           </div>
         </div>
@@ -769,7 +786,7 @@ export const AdminProducts: React.FC = () => {
       {/* Products Table */}
       <div className="overflow-hidden rounded-lg bg-white shadow-sm border border-gray-200">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200 text-left text-xs">
+          <table className="min-w-full divide-y divide-gray-200 text-start text-xs">
             <thead className="bg-[#15161d] text-white uppercase tracking-wider font-bold">
               <tr>
                 <th scope="col" className="w-10 px-4 py-3.5 text-center">
@@ -781,25 +798,25 @@ export const AdminProducts: React.FC = () => {
                   />
                 </th>
                 <th scope="col" className="px-4 py-3.5">
-                  Product Info
+                  {t("admin.products.colInfo")}
                 </th>
                 <th scope="col" className="px-4 py-3.5">
-                  Category
+                  {t("admin.products.colCategory")}
                 </th>
                 <th scope="col" className="px-4 py-3.5">
-                  Price / Compare
+                  {t("admin.products.colPriceCompare")}
                 </th>
                 <th scope="col" className="px-4 py-3.5">
-                  Stock Level
+                  {t("admin.products.colStockLevel")}
                 </th>
                 <th scope="col" className="px-4 py-3.5 text-center">
-                  Active
+                  {t("admin.products.colActive")}
                 </th>
                 <th scope="col" className="px-4 py-3.5 text-center">
-                  Featured
+                  {t("admin.products.colFeatured")}
                 </th>
-                <th scope="col" className="px-4 py-3.5 text-right">
-                  Actions
+                <th scope="col" className="px-4 py-3.5 text-end">
+                  {t("admin.products.colActions")}
                 </th>
               </tr>
             </thead>
@@ -808,16 +825,16 @@ export const AdminProducts: React.FC = () => {
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-gray-500">
                     <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#0077fe]" />
-                    <span className="mt-2 block font-medium">Loading products...</span>
+                    <span className="mt-2 block font-medium">{t("admin.products.loading")}</span>
                   </td>
                 </tr>
               ) : products.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-gray-500">
                     <Package className="mx-auto h-8 w-8 text-gray-300" />
-                    <p className="mt-2 font-semibold text-gray-700">No products found</p>
+                    <p className="mt-2 font-semibold text-gray-700">{t("admin.products.noFound")}</p>
                     <p className="text-xs text-gray-400">
-                      Try clearing your search query or add a new product.
+                      {t("admin.products.noFoundHelp")}
                     </p>
                   </td>
                 </tr>
@@ -877,7 +894,7 @@ export const AdminProducts: React.FC = () => {
                                 <>
                                   <span>•</span>
                                   <span className="rounded bg-gray-100 px-1 py-0.2 text-[10px] uppercase font-semibold text-gray-600">
-                                    {product.condition}
+                                    {conditionLabel(product.condition)}
                                   </span>
                                 </>
                               )}
@@ -888,7 +905,7 @@ export const AdminProducts: React.FC = () => {
 
                       <td className="px-4 py-3">
                         <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-semibold text-gray-700">
-                          {categoryName || "Uncategorized"}
+                          {categoryName || t("admin.products.uncategorized")}
                         </span>
                       </td>
 
@@ -909,15 +926,15 @@ export const AdminProducts: React.FC = () => {
                       <td className="px-4 py-3">
                         {isOutOfStock ? (
                           <span className="inline-flex items-center rounded bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-700">
-                            Out of Stock (0)
+                            {t("admin.products.outOfStockBadge")}
                           </span>
                         ) : isLowStock ? (
                           <span className="inline-flex items-center rounded bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
-                            Low Stock ({product.stock})
+                            {t("admin.products.lowStockBadge", { count: product.stock })}
                           </span>
                         ) : (
                           <span className="inline-flex items-center rounded bg-green-100 px-2 py-0.5 text-[11px] font-bold text-green-800">
-                            In Stock ({product.stock})
+                            {t("admin.products.inStockBadge", { count: product.stock })}
                           </span>
                         )}
                       </td>
@@ -926,7 +943,7 @@ export const AdminProducts: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleToggleActive(product)}
-                          title={product.isActive ? "Click to deactivate" : "Click to activate"}
+                          title={product.isActive ? t("admin.products.clickToDeactivate") : t("admin.products.clickToActivate")}
                           className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${product.isActive ? "bg-[#0077fe]" : "bg-gray-300"
                             }`}
                         >
@@ -941,7 +958,7 @@ export const AdminProducts: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleToggleFeatured(product)}
-                          title={isFeatured ? "Remove from Featured" : "Mark as Featured"}
+                          title={isFeatured ? t("admin.products.removeFeatured") : t("admin.products.markFeatured")}
                           className={`p-1 transition-colors ${isFeatured
                               ? "text-amber-500 hover:text-amber-600"
                               : "text-gray-300 hover:text-gray-500"
@@ -951,12 +968,12 @@ export const AdminProducts: React.FC = () => {
                         </button>
                       </td>
 
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-4 py-3 text-end">
                         <div className="flex items-center justify-end space-x-1.5">
                           <button
                             type="button"
                             onClick={() => openEditModal(product)}
-                            title="Edit Product"
+                            title={t("admin.products.editTooltip")}
                             className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-[#15161d]"
                           >
                             <Edit2 className="h-4 w-4" />
@@ -964,7 +981,7 @@ export const AdminProducts: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleDuplicate(product)}
-                            title="Duplicate Product"
+                            title={t("admin.products.duplicateTooltip")}
                             className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-blue-600"
                           >
                             <Copy className="h-4 w-4" />
@@ -972,7 +989,7 @@ export const AdminProducts: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setDeleteModalProduct(product)}
-                            title="Delete / Archive Product"
+                            title={t("admin.products.deleteTooltip")}
                             className="rounded p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -991,8 +1008,7 @@ export const AdminProducts: React.FC = () => {
         {totalPages > 1 && (
           <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
             <div className="text-xs text-gray-500">
-              Showing page <span className="font-bold text-gray-900">{page}</span> of{" "}
-              <span className="font-bold text-gray-900">{totalPages}</span> ({totalCount} total)
+              {t("admin.products.showingPage", { page, total: totalPages, count: totalCount })}
             </div>
             <div className="flex items-center space-x-2">
               <button
@@ -1001,7 +1017,7 @@ export const AdminProducts: React.FC = () => {
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 className="rounded border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
               >
-                Previous
+                {t("admin.common.previous")}
               </button>
               <button
                 type="button"
@@ -1009,7 +1025,7 @@ export const AdminProducts: React.FC = () => {
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 className="rounded border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
               >
-                Next
+                {t("admin.common.next")}
               </button>
             </div>
           </div>
@@ -1024,10 +1040,12 @@ export const AdminProducts: React.FC = () => {
             <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
               <div>
                 <h3 className="text-lg font-black uppercase tracking-tight text-[#15161d]">
-                  {formMode === "create" ? "Add New Product" : `Edit Product: ${formData.title}`}
+                  {formMode === "create"
+                    ? t("admin.products.modalAddTitle")
+                    : t("admin.products.modalEditTitle", { title: formData.title })}
                 </h3>
                 <p className="text-xs text-gray-500">
-                  Fill in product details, pricing, phone specifications, and photos.
+                  {t("admin.products.modalSubtitle")}
                 </p>
               </div>
               <button
@@ -1042,11 +1060,11 @@ export const AdminProducts: React.FC = () => {
             {/* Modal Tab Navigation */}
             <div className="flex border-b border-gray-200 bg-gray-50/80 px-6">
               {[
-                { id: "basic", label: "Basic Info" },
-                { id: "pricing", label: "Pricing & Stock" },
-                { id: "media", label: `Media (${formData.images.length})` },
-                { id: "specs", label: "Phone Specs" },
-                { id: "description", label: "Description" }
+                { id: "basic", label: t("admin.products.tabBasic") },
+                { id: "pricing", label: t("admin.products.tabPricing") },
+                { id: "media", label: t("admin.products.tabMedia", { count: formData.images.length }) },
+                { id: "specs", label: t("admin.products.tabSpecs") },
+                { id: "description", label: t("admin.products.tabDescription") }
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -1077,35 +1095,35 @@ export const AdminProducts: React.FC = () => {
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2">
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Product Title <span className="text-red-500">*</span>
+                        {t("admin.products.productTitleLabel")} <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="text"
                         required
                         value={formData.title}
                         onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                        placeholder="e.g. Apple iPhone 15 Pro Max 256GB"
+                        placeholder={t("admin.products.productTitlePlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Brand <span className="text-red-500">*</span>
+                        {t("admin.products.brandLabel")} <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="text"
                         required
                         value={formData.brand}
                         onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-                        placeholder="e.g. Apple, Samsung, Xiaomi"
+                        placeholder={t("admin.products.brandPlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Category <span className="text-red-500">*</span>
+                        {t("admin.products.categoryLabel")} <span className="text-red-500">*</span>
                       </label>
                       <select
                         required
@@ -1113,7 +1131,7 @@ export const AdminProducts: React.FC = () => {
                         onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       >
-                        <option value="">Select Category</option>
+                        <option value="">{t("admin.products.selectCategory")}</option>
                         {categories.map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.name}
@@ -1124,41 +1142,41 @@ export const AdminProducts: React.FC = () => {
 
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        SKU (Stock Keeping Unit)
+                        {t("admin.products.skuLabel")}
                       </label>
                       <input
                         type="text"
                         value={formData.sku}
                         onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-                        placeholder="e.g. JBF-IP15PM-256"
+                        placeholder={t("admin.products.skuPlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm font-mono focus:border-[#0077fe] focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Device Condition
+                        {t("admin.products.conditionLabel")}
                       </label>
                       <select
                         value={formData.condition}
                         onChange={(e) => setFormData({ ...formData, condition: e.target.value as any })}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       >
-                        <option value="NEW">Brand New / Sealed</option>
-                        <option value="REFURBISHED">Refurbished / Certified</option>
-                        <option value="USED">Used / Excellent Condition</option>
+                        <option value="NEW">{t("admin.products.conditionNew")}</option>
+                        <option value="REFURBISHED">{t("admin.products.conditionRefurbished")}</option>
+                        <option value="USED">{t("admin.products.conditionUsed")}</option>
                       </select>
                     </div>
 
                     <div className="sm:col-span-2">
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        URL Handle (Slug)
+                        {t("admin.products.handleLabel")}
                       </label>
                       <input
                         type="text"
                         value={formData.handle}
                         onChange={(e) => setFormData({ ...formData, handle: e.target.value })}
-                        placeholder="Leave blank to auto-generate from title"
+                        placeholder={t("admin.products.handlePlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm font-mono text-gray-600 focus:border-[#0077fe] focus:outline-none"
                       />
                       {formMode === "edit" && (
@@ -1169,7 +1187,7 @@ export const AdminProducts: React.FC = () => {
                             onChange={(e) => setFormData({ ...formData, regenerateHandle: e.target.checked })}
                             className="rounded text-[#0077fe] focus:ring-[#0077fe]"
                           />
-                          <span>Regenerate handle from updated title (may change product URL)</span>
+                          <span>{t("admin.products.regenerateHandle")}</span>
                         </label>
                       )}
                     </div>
@@ -1185,7 +1203,7 @@ export const AdminProducts: React.FC = () => {
                         className="rounded h-4 w-4 text-[#0077fe] focus:ring-[#0077fe]"
                       />
                       <span className="text-xs font-bold uppercase tracking-wider text-gray-800">
-                        Active on Storefront
+                        {t("admin.products.activeOnStorefront")}
                       </span>
                     </label>
 
@@ -1197,7 +1215,7 @@ export const AdminProducts: React.FC = () => {
                         className="rounded h-4 w-4 text-[#0077fe] focus:ring-[#0077fe]"
                       />
                       <span className="text-xs font-bold uppercase tracking-wider text-gray-800">
-                        Featured on Home Page
+                        {t("admin.products.featuredOnHome")}
                       </span>
                     </label>
                   </div>
@@ -1210,7 +1228,7 @@ export const AdminProducts: React.FC = () => {
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Selling Price ($) <span className="text-red-500">*</span>
+                        {t("admin.products.sellingPriceLabel", { currency: currencySymbol })} <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="number"
@@ -1219,14 +1237,14 @@ export const AdminProducts: React.FC = () => {
                         required
                         value={formData.price}
                         onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                        placeholder="e.g. 999.00"
+                        placeholder={t("admin.products.sellingPricePlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm font-bold focus:border-[#0077fe] focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Compare at Price ($) <span className="text-gray-400 font-normal">(Optional Sale Price)</span>
+                        {t("admin.products.comparePriceLabel", { currency: currencySymbol })} <span className="text-gray-400 font-normal">{t("admin.products.comparePriceOptional")}</span>
                       </label>
                       <input
                         type="number"
@@ -1234,19 +1252,19 @@ export const AdminProducts: React.FC = () => {
                         min="0.01"
                         value={formData.compare}
                         onChange={(e) => setFormData({ ...formData, compare: e.target.value })}
-                        placeholder="Must be greater than selling price, e.g. 1099.00"
+                        placeholder={t("admin.products.comparePricePlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       />
                       {formData.compare && parseFloat(formData.compare) <= parseFloat(formData.price || "0") && (
                         <p className="mt-1 text-xs text-red-600 font-medium">
-                          Warning: Compare at price must be greater than selling price.
+                          {t("admin.products.comparePriceWarning")}
                         </p>
                       )}
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Supplier / Purchase Cost ($) <span className="text-gray-400 font-normal">(For Profit Reports)</span>
+                        {t("admin.products.costPriceLabel", { currency: currencySymbol })} <span className="text-gray-400 font-normal">{t("admin.products.costPriceHint")}</span>
                       </label>
                       <input
                         type="number"
@@ -1254,27 +1272,27 @@ export const AdminProducts: React.FC = () => {
                         min="0"
                         value={formData.costPrice}
                         onChange={(e) => setFormData({ ...formData, costPrice: e.target.value })}
-                        placeholder="Cost to buy from supplier, e.g. 750.00"
+                        placeholder={t("admin.products.costPricePlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Supplier Name / Source
+                        {t("admin.products.supplierLabel")}
                       </label>
                       <input
                         type="text"
                         value={formData.supplier}
                         onChange={(e) => setFormData({ ...formData, supplier: e.target.value })}
-                        placeholder="e.g. Official Distributor, Dubai Tech Wholesaler"
+                        placeholder={t("admin.products.supplierPlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Stock Quantity <span className="text-red-500">*</span>
+                        {t("admin.products.stockQtyLabel")} <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="number"
@@ -1285,20 +1303,20 @@ export const AdminProducts: React.FC = () => {
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm font-bold focus:border-[#0077fe] focus:outline-none"
                       />
                       <p className="mt-1 text-[11px] text-gray-500">
-                        Orders will be blocked when stock reaches 0.
+                        {t("admin.products.stockQtyHint")}
                       </p>
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Low Stock Alert Threshold
+                        {t("admin.products.lowStockThresholdLabel")}
                       </label>
                       <input
                         type="number"
                         min="0"
                         value={formData.lowStockThreshold}
                         onChange={(e) => setFormData({ ...formData, lowStockThreshold: e.target.value })}
-                        placeholder="Default: 5"
+                        placeholder={t("admin.products.lowStockThresholdPlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       />
                     </div>
@@ -1313,12 +1331,12 @@ export const AdminProducts: React.FC = () => {
                   <div className="rounded-lg border-2 border-dashed border-gray-300 p-6 text-center hover:border-[#0077fe] transition-colors">
                     <UploadCloud className="mx-auto h-8 w-8 text-gray-400" />
                     <p className="mt-2 text-xs font-bold uppercase tracking-wider text-gray-700">
-                      Upload Photos from Computer
+                      {t("admin.products.uploadTitle")}
                     </p>
-                    <p className="text-[11px] text-gray-400">JPG, PNG, WEBP, or GIF up to 10MB per image</p>
+                    <p className="text-[11px] text-gray-400">{t("admin.products.uploadHint")}</p>
                     <label className="mt-3 inline-flex cursor-pointer items-center space-x-1.5 rounded bg-[#15161d] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-black">
                       <Plus className="h-4 w-4" />
-                      <span>{uploadingImage ? "Uploading..." : "Select Files"}</span>
+                      <span>{uploadingImage ? t("admin.products.uploading") : t("admin.products.selectFiles")}</span>
                       <input
                         type="file"
                         multiple
@@ -1336,7 +1354,7 @@ export const AdminProducts: React.FC = () => {
                       type="url"
                       value={imageUrlInput}
                       onChange={(e) => setImageUrlInput(e.target.value)}
-                      placeholder="Or paste an image URL (https://...)"
+                      placeholder={t("admin.products.imageUrlPlaceholder")}
                       className="flex-1 rounded border border-gray-300 px-3 py-1.5 text-xs focus:border-[#0077fe] focus:outline-none"
                     />
                     <button
@@ -1344,14 +1362,14 @@ export const AdminProducts: React.FC = () => {
                       onClick={handleAddImageUrl}
                       className="rounded bg-gray-800 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-black"
                     >
-                      Add URL
+                      {t("admin.products.addUrl")}
                     </button>
                   </div>
 
                   {/* Image Gallery & Reordering */}
                   {formData.images.length === 0 ? (
                     <div className="py-8 text-center text-xs text-gray-400">
-                      No images added yet. The first image will be used as the primary cover photo.
+                      {t("admin.products.noImages")}
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -1367,8 +1385,8 @@ export const AdminProducts: React.FC = () => {
                               className="h-full w-full object-cover"
                             />
                             {index === 0 && (
-                              <span className="absolute top-1.5 left-1.5 rounded bg-[#0077fe] px-1.5 py-0.5 text-[9px] font-black uppercase text-white shadow">
-                                Cover Photo
+                              <span className="absolute top-1.5 start-1.5 rounded bg-[#0077fe] px-1.5 py-0.5 text-[9px] font-black uppercase text-white shadow">
+                                {t("admin.products.coverPhoto")}
                               </span>
                             )}
                           </div>
@@ -1379,7 +1397,7 @@ export const AdminProducts: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => handleMoveImage(index, "left")}
-                                  title="Move Left"
+                                  title={t("admin.products.moveLeft")}
                                   className="rounded p-1 text-gray-500 hover:bg-gray-100"
                                 >
                                   <ArrowDown className="h-3 w-3 -rotate-90" />
@@ -1389,7 +1407,7 @@ export const AdminProducts: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => handleMoveImage(index, "right")}
-                                  title="Move Right"
+                                  title={t("admin.products.moveRight")}
                                   className="rounded p-1 text-gray-500 hover:bg-gray-100"
                                 >
                                   <ArrowUp className="h-3 w-3 rotate-90" />
@@ -1404,7 +1422,7 @@ export const AdminProducts: React.FC = () => {
                                   onClick={() => handleSetPrimaryImage(index)}
                                   className="text-[10px] text-blue-600 hover:underline"
                                 >
-                                  Make Cover
+                                  {t("admin.products.makeCover")}
                                 </button>
                               )}
                               <button
@@ -1429,117 +1447,117 @@ export const AdminProducts: React.FC = () => {
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Storage Capacity
+                        {t("admin.products.storageLabel")}
                       </label>
                       <input
                         type="text"
                         value={formData.storage}
                         onChange={(e) => setFormData({ ...formData, storage: e.target.value })}
-                        placeholder="e.g. 128GB, 256GB, 512GB, 1TB"
+                        placeholder={t("admin.products.storagePlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        RAM Memory
+                        {t("admin.products.ramLabel")}
                       </label>
                       <input
                         type="text"
                         value={formData.ram}
                         onChange={(e) => setFormData({ ...formData, ram: e.target.value })}
-                        placeholder="e.g. 8GB, 12GB, 16GB"
+                        placeholder={t("admin.products.ramPlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Screen / Display
+                        {t("admin.products.screenLabel")}
                       </label>
                       <input
                         type="text"
                         value={formData.screen}
                         onChange={(e) => setFormData({ ...formData, screen: e.target.value })}
-                        placeholder="e.g. 6.7in Super Retina XDR OLED 120Hz"
+                        placeholder={t("admin.products.screenPlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Battery & Charging
+                        {t("admin.products.batteryLabel")}
                       </label>
                       <input
                         type="text"
                         value={formData.battery}
                         onChange={(e) => setFormData({ ...formData, battery: e.target.value })}
-                        placeholder="e.g. 4422 mAh, 29W Fast Charging"
+                        placeholder={t("admin.products.batteryPlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Camera System
+                        {t("admin.products.cameraLabel")}
                       </label>
                       <input
                         type="text"
                         value={formData.camera}
                         onChange={(e) => setFormData({ ...formData, camera: e.target.value })}
-                        placeholder="e.g. 48MP Main + 12MP Ultra-Wide + 5x Telephoto"
+                        placeholder={t("admin.products.cameraPlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Processor / Chipset
+                        {t("admin.products.processorLabel")}
                       </label>
                       <input
                         type="text"
                         value={formData.processor}
                         onChange={(e) => setFormData({ ...formData, processor: e.target.value })}
-                        placeholder="e.g. Apple A17 Pro (3nm)"
+                        placeholder={t("admin.products.processorPlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Network / Connectivity
+                        {t("admin.products.networkLabel")}
                       </label>
                       <input
                         type="text"
                         value={formData.network}
                         onChange={(e) => setFormData({ ...formData, network: e.target.value })}
-                        placeholder="e.g. 5G, Dual SIM (Nano-SIM + eSIM), Wi-Fi 6E"
+                        placeholder={t("admin.products.networkPlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Warranty Terms
+                        {t("admin.products.warrantyLabel")}
                       </label>
                       <input
                         type="text"
                         value={formData.warranty}
                         onChange={(e) => setFormData({ ...formData, warranty: e.target.value })}
-                        placeholder="e.g. 1 Year Official Jabour Warranty"
+                        placeholder={t("admin.products.warrantyPlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       />
                     </div>
 
                     <div className="sm:col-span-2">
                       <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        One-Line Spec Summary (Shown on product card)
+                        {t("admin.products.specSummaryLabel")}
                       </label>
                       <input
                         type="text"
                         value={formData.spec}
                         onChange={(e) => setFormData({ ...formData, spec: e.target.value })}
-                        placeholder="e.g. 6.7in OLED · A17 Pro · 256GB · 5G"
+                        placeholder={t("admin.products.specSummaryPlaceholder")}
                         className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-[#0077fe] focus:outline-none"
                       />
                     </div>
@@ -1548,7 +1566,7 @@ export const AdminProducts: React.FC = () => {
                   {/* Colors / Finishes Picker */}
                   <div className="rounded-lg bg-gray-50 p-4 border border-gray-200">
                     <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                      Color Finishes (Customer can pick in storefront)
+                      {t("admin.products.finishesLabel")}
                     </label>
                     <div className="mt-2 flex items-center space-x-2">
                       <input
@@ -1561,7 +1579,7 @@ export const AdminProducts: React.FC = () => {
                             handleAddFinish();
                           }
                         }}
-                        placeholder="e.g. Natural Titanium, Black, Blue"
+                        placeholder={t("admin.products.finishesPlaceholder")}
                         className="w-full max-w-xs rounded border border-gray-300 px-3 py-1.5 text-xs focus:border-[#0077fe] focus:outline-none"
                       />
                       <button
@@ -1569,7 +1587,7 @@ export const AdminProducts: React.FC = () => {
                         onClick={handleAddFinish}
                         className="rounded bg-gray-800 px-3 py-1.5 text-xs font-bold uppercase text-white hover:bg-black"
                       >
-                        Add Finish
+                        {t("admin.products.addFinish")}
                       </button>
                     </div>
 
@@ -1599,13 +1617,13 @@ export const AdminProducts: React.FC = () => {
                 <div className="space-y-4">
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                      Detailed Description
+                      {t("admin.products.descriptionLabel")}
                     </label>
                     <textarea
                       rows={8}
                       value={formData.description}
                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      placeholder="Write comprehensive product description, highlights, box contents, and warranty details..."
+                      placeholder={t("admin.products.descriptionPlaceholder")}
                       className="mt-1 w-full rounded border border-gray-300 p-3 text-sm focus:border-[#0077fe] focus:outline-none"
                     />
                   </div>
@@ -1614,7 +1632,7 @@ export const AdminProducts: React.FC = () => {
                   <div className="mt-6 border-t border-gray-200 pt-4">
                     <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-gray-700 mb-3">
                       <Eye className="h-4 w-4 text-[#0077fe]" />
-                      <span>Live Storefront Card Preview</span>
+                      <span>{t("admin.products.livePreviewTitle")}</span>
                     </div>
 
                     <div className="max-w-xs rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
@@ -1631,18 +1649,18 @@ export const AdminProducts: React.FC = () => {
                           </div>
                         )}
                         {formData.compare && parseFloat(formData.compare) > parseFloat(formData.price || "0") && (
-                          <span className="absolute top-2 left-2 rounded bg-[#0077fe] px-2 py-0.5 text-[10px] font-black uppercase text-white shadow">
-                            Sale
+                          <span className="absolute top-2 start-2 rounded bg-[#0077fe] px-2 py-0.5 text-[10px] font-black uppercase text-white shadow">
+                            {t("admin.products.saleBadge")}
                           </span>
                         )}
                       </div>
 
                       <div className="mt-3">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                          {categories.find((c) => String(c.id) === formData.categoryId)?.name || "Category"}
+                          {categories.find((c) => String(c.id) === formData.categoryId)?.name || t("admin.products.previewCategoryFallback")}
                         </span>
                         <h4 className="font-bold text-gray-900 truncate">
-                          {formData.title || "Product Title Preview"}
+                          {formData.title || t("admin.products.previewTitleFallback")}
                         </h4>
                         <p className="text-xs text-gray-500 truncate">
                           {formData.spec || `${formData.storage || ""} · ${formData.ram || ""}`.trim()}
@@ -1670,7 +1688,7 @@ export const AdminProducts: React.FC = () => {
                   onClick={() => setIsModalOpen(false)}
                   className="rounded border border-gray-300 px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-700 hover:bg-gray-100"
                 >
-                  Cancel
+                  {t("admin.common.cancel")}
                 </button>
                 <div className="flex items-center space-x-2">
                   <button
@@ -1679,7 +1697,7 @@ export const AdminProducts: React.FC = () => {
                     className="inline-flex items-center space-x-1.5 rounded bg-[#0077fe] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white shadow hover:bg-[#b0001e] disabled:opacity-50"
                   >
                     {formSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                    <span>{formMode === "create" ? "Create Product" : "Save Changes"}</span>
+                    <span>{formMode === "create" ? t("admin.products.createProductBtn") : t("admin.common.saveChanges")}</span>
                   </button>
                 </div>
               </div>
@@ -1694,19 +1712,18 @@ export const AdminProducts: React.FC = () => {
           <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl border border-gray-200 space-y-4">
             <div className="flex items-center space-x-3 text-red-600">
               <AlertTriangle className="h-6 w-6" />
-              <h3 className="text-lg font-bold text-gray-900">Confirm Deletion</h3>
+              <h3 className="text-lg font-bold text-gray-900">{t("admin.products.deleteModalTitle")}</h3>
             </div>
 
             <p className="text-sm text-gray-600">
-              Are you sure you want to delete{" "}
+              {t("admin.products.deleteModalConfirm")}{" "}
               <strong className="text-gray-900">"{deleteModalProduct.title}"</strong>?
             </p>
 
             <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800 border border-amber-200">
-              <p className="font-semibold">Order Protection Rule:</p>
+              <p className="font-semibold">{t("admin.products.orderProtectionTitle")}</p>
               <p className="mt-1">
-                If this product has been ordered by customers in the past, it will be{" "}
-                <strong>archived</strong> instead of permanently deleted, ensuring customer order histories and invoices remain intact.
+                {t("admin.products.orderProtectionDesc")}
               </p>
             </div>
 
@@ -1716,7 +1733,7 @@ export const AdminProducts: React.FC = () => {
                 onClick={() => setDeleteModalProduct(null)}
                 className="rounded border border-gray-300 px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-700 hover:bg-gray-100"
               >
-                Cancel
+                {t("admin.common.cancel")}
               </button>
               <button
                 type="button"
@@ -1725,7 +1742,7 @@ export const AdminProducts: React.FC = () => {
                 className="inline-flex items-center space-x-1.5 rounded bg-red-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-red-700 disabled:opacity-50"
               >
                 {deleteLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-                <span>Delete / Archive</span>
+                <span>{t("admin.products.deleteArchive")}</span>
               </button>
             </div>
           </div>

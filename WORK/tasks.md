@@ -306,6 +306,7 @@ The WORK files must carry enough context for any agent to continue without guess
 - [x] Fully wire and integrate `useLanguage` / translations across all storefront views and interactive components (`SearchModal`, `ProductCard`, `Shop`, `ProductDetail`, `CartDrawer`, `CheckoutModal`, `OrderTracking`, `Home`, and 7 informational pages). **P0**
 - [x] Adapt currency display based on active language (e.g., `DH` in French, `د.م.` in Arabic). **P1**
 - [x] Add automated tests for language switching, translation key completeness, RTL attribute toggling, and complete storefront translation wiring. **P1**
+- [x] Wire the existing FR/AR translation dictionaries and `LanguageSwitcher` into every authenticated admin view (`AdminLayout`, `AdminLogin`, `RouteGuards`, `AdminOverview`, `AdminCategories`, `AdminProducts`, `AdminOrders`, `AdminCoupons`, `AdminNewsletter`, `AdminSettings`), with RTL-safe logical spacing/alignment utilities so the admin interface can be switched to Arabic after login. **P1**
 
 ---
 
@@ -323,4 +324,4 @@ The WORK files must carry enough context for any agent to continue without guess
 10. Phase 11: Moroccan Dirham (MAD) currency localization.
 11. Phase 12: Bilingual Arabic & French language switcher with RTL support.
 
-Phases 0 through 12 are 100% complete and verified. Storefront and backend fully localized in Moroccan Dirham (MAD) with Arabic/French bilingual and bidirectional (RTL) support.
+Phases 0 through 12 are 100% complete and verified. Storefront, backend, and authenticated admin interface fully localized in Moroccan Dirham (MAD) with Arabic/French bilingual and bidirectional (RTL) support.

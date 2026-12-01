@@ -13,8 +13,10 @@ import {
 } from "lucide-react";
 import { api, ApiError } from "../../api";
 import { NewsletterSubscriber } from "../../types";
+import { useLanguage } from "../../context/LanguageContext";
 
 export const AdminNewsletter: React.FC = () => {
+  const { t, language } = useLanguage();
   const [subscribers, setSubscribers] = useState<NewsletterSubscriber[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -49,12 +51,12 @@ export const AdminNewsletter: React.FC = () => {
     } catch (err: any) {
       setNotification({
         type: "error",
-        message: err instanceof ApiError ? err.message : "Failed to load newsletter subscribers"
+        message: err instanceof ApiError ? err.message : t("admin.newsletter.loadFailed")
       });
     } finally {
       setLoading(false);
     }
-  }, [searchQuery, page]);
+  }, [searchQuery, page, t]);
 
   useEffect(() => {
     fetchSubscribers();
@@ -82,12 +84,12 @@ export const AdminNewsletter: React.FC = () => {
 
       setNotification({
         type: "success",
-        message: "Subscribers exported successfully as CSV file."
+        message: t("admin.newsletter.exportSuccess")
       });
     } catch (err: any) {
       setNotification({
         type: "error",
-        message: "Failed to download CSV export. Please try again."
+        message: t("admin.newsletter.exportFailed")
       });
     } finally {
       setExporting(false);
@@ -95,7 +97,7 @@ export const AdminNewsletter: React.FC = () => {
   };
 
   const handleDeleteSubscriber = async (id: number, email: string) => {
-    if (!window.confirm(`Are you sure you want to remove "${email}" from the subscriber list?`)) {
+    if (!window.confirm(t("admin.newsletter.confirmDelete", { email }))) {
       return;
     }
 
@@ -104,13 +106,13 @@ export const AdminNewsletter: React.FC = () => {
       await api.delete(`/api/admin/newsletter/${id}`);
       setNotification({
         type: "success",
-        message: `Subscriber ${email} removed successfully.`
+        message: t("admin.newsletter.deleteSuccess", { email })
       });
       fetchSubscribers();
     } catch (err: any) {
       setNotification({
         type: "error",
-        message: err instanceof ApiError ? err.message : "Failed to delete subscriber."
+        message: err instanceof ApiError ? err.message : t("admin.newsletter.deleteFailed")
       });
     } finally {
       setDeletingId(null);
@@ -123,13 +125,13 @@ export const AdminNewsletter: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#0077fe]">
-            Audience & Marketing
+            {t("admin.newsletter.badge")}
           </p>
           <h1 className="mt-1 text-2xl font-black tracking-tight text-[#15161d]">
-            Newsletter Subscribers
+            {t("admin.newsletter.title")}
           </h1>
           <p className="text-xs text-gray-500 mt-0.5">
-            Manage your store's customer email list, subscriber growth, and campaigns.
+            {t("admin.newsletter.subtitle")}
           </p>
         </div>
 
@@ -137,10 +139,10 @@ export const AdminNewsletter: React.FC = () => {
           <button
             onClick={fetchSubscribers}
             className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-xs font-bold text-gray-700 hover:bg-gray-50 transition"
-            title="Refresh list"
+            title={t("admin.newsletter.refreshTooltip")}
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-            Refresh
+            {t("admin.common.refresh")}
           </button>
           <button
             onClick={handleExportCsv}
@@ -148,7 +150,7 @@ export const AdminNewsletter: React.FC = () => {
             className="inline-flex items-center gap-2 rounded-lg bg-[#15161d] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-black transition disabled:opacity-50 shadow-sm"
           >
             <Download className="w-4 h-4" />
-            {exporting ? "Exporting..." : "Export CSV"}
+            {exporting ? t("admin.newsletter.exporting") : t("admin.newsletter.exportCsv")}
           </button>
         </div>
       </div>
@@ -184,7 +186,7 @@ export const AdminNewsletter: React.FC = () => {
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-              Total Subscribers
+              {t("admin.newsletter.totalSubscribers")}
             </span>
             <div className="h-9 w-9 rounded-lg bg-blue-50 text-[#0077fe] flex items-center justify-center">
               <Users className="w-4 h-4" />
@@ -194,14 +196,14 @@ export const AdminNewsletter: React.FC = () => {
             {totalSubscribers}
           </p>
           <p className="mt-1 text-[11px] text-gray-400">
-            Registered customer emails receiving store promotions
+            {t("admin.newsletter.totalSubscribersDesc")}
           </p>
         </div>
 
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-              Subscriber Status
+              {t("admin.newsletter.subscriberStatus")}
             </span>
             <div className="h-9 w-9 rounded-lg bg-green-50 text-green-700 flex items-center justify-center">
               <Sparkles className="w-4 h-4" />
@@ -211,24 +213,24 @@ export const AdminNewsletter: React.FC = () => {
             100%
           </p>
           <p className="mt-1 text-[11px] text-gray-400">
-            Direct opt-in via footer signup form
+            {t("admin.newsletter.subscriberStatusDesc")}
           </p>
         </div>
 
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-              CSV Export Ready
+              {t("admin.newsletter.csvExportReady")}
             </span>
             <div className="h-9 w-9 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
               <Download className="w-4 h-4" />
             </div>
           </div>
           <p className="mt-3 text-3xl font-black text-blue-700">
-            Ready
+            {t("admin.newsletter.ready")}
           </p>
           <p className="mt-1 text-[11px] text-gray-400">
-            Compatible with Mailchimp, Brevo, and Excel
+            {t("admin.newsletter.csvExportDesc")}
           </p>
         </div>
       </div>
@@ -244,20 +246,20 @@ export const AdminNewsletter: React.FC = () => {
           className="flex flex-col sm:flex-row gap-3"
         >
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search subscribers by email address..."
-              className="w-full pl-10 pr-4 py-2.5 text-xs rounded-lg border border-gray-200 focus:outline-none focus:border-[#0077fe] focus:ring-1 focus:ring-[#0077fe]"
+              placeholder={t("admin.newsletter.searchPlaceholder")}
+              className="w-full ps-10 pe-4 py-2.5 text-xs rounded-lg border border-gray-200 focus:outline-none focus:border-[#0077fe] focus:ring-1 focus:ring-[#0077fe]"
             />
           </div>
           <button
             type="submit"
             className="rounded-lg bg-[#15161d] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-black transition"
           >
-            Search
+            {t("admin.newsletter.searchBtn")}
           </button>
           {searchQuery && (
             <button
@@ -268,7 +270,7 @@ export const AdminNewsletter: React.FC = () => {
               }}
               className="rounded-lg border border-gray-200 px-4 py-2.5 text-xs font-bold text-gray-600 hover:bg-gray-50 transition"
             >
-              Clear
+              {t("admin.common.clear")}
             </button>
           )}
         </form>
@@ -277,13 +279,13 @@ export const AdminNewsletter: React.FC = () => {
       {/* Subscribers Table */}
       <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full text-start border-collapse">
             <thead>
               <tr className="border-b border-gray-200 bg-[#fbfbfb] text-[10px] font-bold uppercase tracking-wider text-gray-500">
                 <th className="py-3 px-5">#</th>
-                <th className="py-3 px-5">Subscriber Email</th>
-                <th className="py-3 px-5">Subscribed Date</th>
-                <th className="py-3 px-5 text-right">Actions</th>
+                <th className="py-3 px-5">{t("admin.newsletter.colEmail")}</th>
+                <th className="py-3 px-5">{t("admin.newsletter.colDate")}</th>
+                <th className="py-3 px-5 text-end">{t("admin.newsletter.colActions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-xs">
@@ -291,18 +293,18 @@ export const AdminNewsletter: React.FC = () => {
                 <tr>
                   <td colSpan={4} className="py-12 text-center text-gray-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto text-[#0077fe] mb-2" />
-                    Loading subscriber directory...
+                    {t("admin.newsletter.loading")}
                   </td>
                 </tr>
               ) : subscribers.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="py-12 text-center text-gray-500">
                     <Mail className="w-8 h-8 mx-auto text-gray-300 mb-2" />
-                    <p className="font-bold text-[#15161d]">No subscribers found</p>
+                    <p className="font-bold text-[#15161d]">{t("admin.newsletter.emptyTitle")}</p>
                     <p className="text-[11px] text-gray-400 mt-1">
                       {searchQuery
-                        ? `No subscribers matched your search for "${searchQuery}"`
-                        : "Subscribers will appear here when visitors join your newsletter."}
+                        ? t("admin.newsletter.emptySearch", { query: searchQuery })
+                        : t("admin.newsletter.emptyDefault")}
                     </p>
                   </td>
                 </tr>
@@ -310,7 +312,7 @@ export const AdminNewsletter: React.FC = () => {
                 subscribers.map((subscriber, index) => {
                   const itemNumber = (page - 1) * 15 + index + 1;
                   const dateStr = new Date(subscriber.subscribedAt).toLocaleDateString(
-                    "en-US",
+                    language === "ar" ? "ar-MA" : "fr-FR",
                     {
                       year: "numeric",
                       month: "short",
@@ -344,17 +346,17 @@ export const AdminNewsletter: React.FC = () => {
                           <span>{dateStr}</span>
                         </div>
                       </td>
-                      <td className="py-3.5 px-5 text-right">
+                      <td className="py-3.5 px-5 text-end">
                         <button
                           onClick={() =>
                             handleDeleteSubscriber(subscriber.id, subscriber.email)
                           }
                           disabled={deletingId === subscriber.id}
                           className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] font-bold text-red-600 hover:bg-red-100 transition disabled:opacity-50"
-                          title="Remove subscriber"
+                          title={t("admin.newsletter.removeTooltip")}
                         >
                           <Trash2 className="w-3 h-3" />
-                          <span>Remove</span>
+                          <span>{t("admin.newsletter.removeBtn")}</span>
                         </button>
                       </td>
                     </tr>
@@ -369,8 +371,7 @@ export const AdminNewsletter: React.FC = () => {
         {totalPages > 1 && (
           <div className="flex items-center justify-between border-t border-gray-200 px-5 py-3 text-xs bg-white">
             <span className="text-gray-500">
-              Page <span className="font-bold text-[#15161d]">{page}</span> of{" "}
-              <span className="font-bold text-[#15161d]">{totalPages}</span>
+              {t("admin.common.pageOf", { page, total: totalPages })}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -378,14 +379,14 @@ export const AdminNewsletter: React.FC = () => {
                 disabled={page <= 1}
                 className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-40 transition"
               >
-                Previous
+                {t("admin.common.previous")}
               </button>
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
                 className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-40 transition"
               >
-                Next
+                {t("admin.common.next")}
               </button>
             </div>
           </div>
