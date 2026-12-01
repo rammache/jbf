@@ -11,7 +11,7 @@ import { CheckoutModal } from "../components/CheckoutModal";
 export const StorefrontLayout: React.FC = () => {
   return (
     <CartProvider>
-      <div className="min-h-screen flex flex-col justify-between bg-[#fbfbfb]">
+      <div className="min-h-screen w-full overflow-x-clip flex flex-col justify-between bg-[#fbfbfb]">
         <div>
           <AnnouncementBar />
           <Navbar />

@@ -98,7 +98,7 @@ export const Shop: React.FC = () => {
       : t("shop.title");
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="w-full px-4 sm:px-6 lg:px-10 py-8">
       <SEO
         title={displayCategoryTitle}
         description={`Browse ${displayCategoryTitle} at Jabour Phone with verified specs and manufacturer warranty.`}

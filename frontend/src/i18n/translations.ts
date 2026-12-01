@@ -33,6 +33,7 @@ export interface Translations {
   nav: {
     home: string;
     shop: string;
+    categories: string;
     track: string;
     contact: string;
     about: string;
@@ -375,6 +376,7 @@ export const translations: Record<SupportedLanguage, Translations> = {
     nav: {
       home: "Accueil",
       shop: "Boutique",
+      categories: "Catégories",
       track: "Suivi de commande",
       contact: "Contact",
       about: "À Propos",
@@ -723,6 +725,7 @@ export const translations: Record<SupportedLanguage, Translations> = {
     nav: {
       home: "الرئيسية",
       shop: "المتجر",
+      categories: "الأقسام",
       track: "تتبع طلبي",
       contact: "اتصل بنا",
       about: "من نحن",

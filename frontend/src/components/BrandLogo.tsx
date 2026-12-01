@@ -16,14 +16,14 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 }) => {
   const sizeClasses = {
     sm: "h-8 text-lg",
-    md: "h-10 text-2xl",
-    lg: "h-14 text-3xl",
+    md: "h-9 sm:h-10 text-lg sm:text-2xl",
+    lg: "h-12 sm:h-14 text-2xl sm:text-3xl",
   }[size];
 
   const logoDimension = {
     sm: "w-7 h-7 min-w-[28px]",
-    md: "w-9 h-9 min-w-[36px]",
-    lg: "w-12 h-12 min-w-[48px]",
+    md: "w-8 h-8 sm:w-9 sm:h-9 min-w-[32px] sm:min-w-[36px]",
+    lg: "w-10 h-10 sm:w-12 sm:h-12 min-w-[40px] sm:min-w-[48px]",
   }[size];
 
   const content = (

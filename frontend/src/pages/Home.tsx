@@ -84,7 +84,7 @@ export const Home: React.FC = () => {
 
       {/* Hero Banner (Dynamic from API featured hardware) */}
       <section className="relative bg-[#15161d] text-white overflow-hidden py-16 md:py-24 border-b border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div className="w-full px-4 sm:px-6 lg:px-10 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {loading ? (
             <div className="space-y-6 animate-pulse">
               <div className="h-6 w-36 bg-gray-800 rounded-full" />
@@ -197,7 +197,7 @@ export const Home: React.FC = () => {
 
       {/* Featured Department Showcase (Category Image Usage) */}
       {categories.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="w-full px-4 sm:px-6 lg:px-10">
           <div className="flex items-end justify-between mb-8 pb-4 border-b border-gray-200">
             <div>
               <h2 className="text-2xl font-black text-[#15161d] tracking-tight uppercase flex items-center gap-2">
@@ -266,7 +266,7 @@ export const Home: React.FC = () => {
       )}
 
       {/* Shop by Department Tabs */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="w-full px-4 sm:px-6 lg:px-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-4 border-b border-gray-200 gap-4">
           <div>
             <h2 className="text-2xl font-black text-[#15161d] tracking-tight uppercase">
@@ -352,7 +352,7 @@ export const Home: React.FC = () => {
 
       {/* Quality & Authenticity Guarantee Callout */}
       <section className="bg-[#1e1f29] text-white py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div className="w-full px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="aspect-[4/3] rounded-xl overflow-hidden shadow-xl border border-gray-800 bg-[#15161d]">
             <ImageWithFallback
               src="/showroom.svg"
@@ -387,7 +387,7 @@ export const Home: React.FC = () => {
       </section>
 
       {/* Highest Rated Right Now */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="w-full px-4 sm:px-6 lg:px-10">
         <div className="flex items-end justify-between mb-8 pb-4 border-b border-gray-200">
           <div>
             <h2 className="text-2xl font-black text-[#15161d] tracking-tight uppercase flex items-center gap-2">
@@ -414,7 +414,7 @@ export const Home: React.FC = () => {
 
       {/* Why Buy From Us Features */}
       <section className="bg-white border-y border-[#e4e7ed] py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+        <div className="w-full px-4 sm:px-6 lg:px-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
           <div className="space-y-3 p-4">
             <div className="w-12 h-12 rounded-full bg-blue-50 text-[#0077fe] flex items-center justify-center mx-auto">
               <Truck className="w-6 h-6" />

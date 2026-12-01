@@ -25,7 +25,7 @@ export const AnnouncementBar: React.FC = () => {
 
   return (
     <div className="bg-[#15161d] text-white py-1.5 border-b border-gray-800 text-xs font-medium tracking-wide">
-      <div className="max-w-7xl mx-auto px-4 flex items-center justify-between">
+      <div className="w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         <div className="flex-1 text-center transition-opacity duration-500 overflow-hidden text-ellipsis whitespace-nowrap">
           <span>{announcements[index]}</span>
         </div>

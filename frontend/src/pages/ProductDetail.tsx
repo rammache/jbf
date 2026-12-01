@@ -152,7 +152,7 @@ export const ProductDetail: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center animate-pulse">
+      <div className="w-full px-4 sm:px-6 lg:px-10 py-20 text-center animate-pulse">
         <div className="h-96 bg-gray-200 rounded-xl max-w-4xl mx-auto" />
       </div>
     );
@@ -160,7 +160,7 @@ export const ProductDetail: React.FC = () => {
 
   if (!product) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center space-y-4">
+      <div className="w-full px-4 sm:px-6 lg:px-10 py-20 text-center space-y-4">
         <h2 className="text-2xl font-bold">{t("product.notFoundTitle")}</h2>
         <p className="text-gray-500 text-sm">{t("product.notFoundDesc")}</p>
         <Link to="/shop" className="inline-block px-5 py-2.5 bg-[#15161d] text-white text-xs font-bold uppercase rounded">
@@ -182,7 +182,7 @@ export const ProductDetail: React.FC = () => {
       : product.category || "";
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+    <div className="w-full px-4 sm:px-6 lg:px-10 py-8 space-y-16">
       <SEO
         title={product.title}
         description={product.spec || product.description || `Buy ${product.title} at Jabour Phone with verified hardware specs.`}
