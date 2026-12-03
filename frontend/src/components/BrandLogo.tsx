@@ -27,7 +27,10 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   }[size];
 
   const content = (
-    <div className={`flex items-center gap-2.5 font-black uppercase tracking-tight select-none ${sizeClasses} ${className}`}>
+    <div
+      dir="ltr"
+      className={`flex items-center gap-2.5 font-black uppercase tracking-tight select-none ${sizeClasses} ${className}`}
+    >
       {/* Jabour Phone JP Electric Blue Emblem */}
       <div className="relative flex-shrink-0 flex items-center justify-center">
         <img
@@ -39,7 +42,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       </div>
 
       {/* Brand Name Text */}
-      <div className="flex items-baseline tracking-tight">
+      <div className="flex items-baseline tracking-tight whitespace-nowrap">
         <span className={variant === "light" ? "text-white" : "text-[#15161d]"}>
           JABOUR
         </span>

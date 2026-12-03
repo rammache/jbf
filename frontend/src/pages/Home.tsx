@@ -185,9 +185,9 @@ export const Home: React.FC = () => {
             ) : (
               <div className="relative aspect-video sm:aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border border-gray-800 bg-[#1e1f29]">
                 <ImageWithFallback
-                  src="/showroom.svg"
+                  src="/showroom.jpg"
                   alt="Jabour Phone verified devices"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-[center_35%]"
                 />
               </div>
             )}
@@ -355,9 +355,9 @@ export const Home: React.FC = () => {
         <div className="w-full px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="aspect-[4/3] rounded-xl overflow-hidden shadow-xl border border-gray-800 bg-[#15161d]">
             <ImageWithFallback
-              src="/showroom.svg"
+              src="/showroom.jpg"
               alt="Jabour Phone Showroom & Quality Center"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover object-[center_35%]"
             />
           </div>
 

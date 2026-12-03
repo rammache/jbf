@@ -29,11 +29,11 @@ export const About: React.FC = () => {
           </p>
         </div>
 
-        <div className="aspect-[16/9] rounded-2xl overflow-hidden shadow-2xl border border-gray-200 bg-[#15161d]">
+        <div className="max-w-2xl mx-auto aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border border-gray-200 bg-[#15161d]">
           <ImageWithFallback
-            src="/showroom.svg"
+            src="/showroom.jpg"
             alt="Jabour Phone Showroom"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover object-[center_35%]"
           />
         </div>
 
