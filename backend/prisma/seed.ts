@@ -13,7 +13,7 @@ export const CATEGORIES_SEED = [
     name: "Smart Phones",
     slug: "smart-phones",
     description: "Flagship and everyday smartphones with official manufacturer warranty, verified battery health, and express delivery.",
-    image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80",
+    image: "/categories/smartphones.jpg",
     sortOrder: 1,
     isActive: true
   },
@@ -21,7 +21,7 @@ export const CATEGORIES_SEED = [
     name: "Tablets",
     slug: "tablets",
     description: "High-performance productivity tablets, iPads, and creative stylus displays for work, university, and creative projects.",
-    image: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=800&q=80",
+    image: "/categories/tablets.jpg",
     sortOrder: 2,
     isActive: true
   },
@@ -29,7 +29,7 @@ export const CATEGORIES_SEED = [
     name: "Audio & Wearables",
     slug: "audio-wearables",
     description: "Active noise-canceling wireless earbuds, audiophile over-ear studio headphones, and next-gen fitness smartwatches.",
-    image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80",
+    image: "/categories/audio-wearables.jpg",
     sortOrder: 3,
     isActive: true
   },
@@ -37,7 +37,7 @@ export const CATEGORIES_SEED = [
     name: "Accessories",
     slug: "accessories",
     description: "High-speed GaN chargers, durable braided USB-C cables, MagSafe stands, military-grade cases, and 9H tempered glass.",
-    image: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80",
+    image: "/categories/apple-accessories.jpg",
     sortOrder: 4,
     isActive: true
   },
@@ -45,7 +45,7 @@ export const CATEGORIES_SEED = [
     name: "Laptops & MacBooks",
     slug: "laptops-macbooks",
     description: "Ultra-portable ultrabooks, Apple Silicon MacBooks, and powerful creator workstations backed by full warranty.",
-    image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80",
+    image: "/categories/laptops-pcs.jpg",
     sortOrder: 5,
     isActive: true
   }

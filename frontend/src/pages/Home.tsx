@@ -226,13 +226,13 @@ export const Home: React.FC = () => {
                   to={`/shop?category=${encodeURIComponent(cat.slug || cat.name)}`}
                   className="group relative flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                 >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-gray-100">
+                  <div className="relative aspect-square w-full overflow-hidden bg-white">
                     <ImageWithFallback
                       src={catImage}
                       alt={cat.name}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/30 to-transparent" />
                     <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white">
                       <span className="inline-flex items-center gap-1 rounded bg-[#15161d]/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider backdrop-blur-xs">
                         <Tag className="h-3 w-3 text-[#0077fe]" />
