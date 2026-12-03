@@ -7,10 +7,12 @@ import { Footer } from "../components/Footer";
 import { CartDrawer } from "../components/CartDrawer";
 import { SearchModal } from "../components/SearchModal";
 import { CheckoutModal } from "../components/CheckoutModal";
+import { LogoIntroOverlay } from "../components/LogoIntroOverlay";
 
 export const StorefrontLayout: React.FC = () => {
   return (
     <CartProvider>
+      <LogoIntroOverlay />
       <div className="min-h-screen w-full overflow-x-clip flex flex-col justify-between bg-[#fbfbfb]">
         <div>
           <AnnouncementBar />

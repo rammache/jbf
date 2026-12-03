@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Truck, ShieldCheck, RefreshCw, Cpu, Award, FolderTree, Tag, Sparkles } from "lucide-react";
+import { ArrowRight, Truck, ShieldCheck, RefreshCw, Cpu, Award, FolderTree, Tag, Sparkles, Maximize2, RotateCcw, Zap } from "lucide-react";
 import { Product } from "../types";
 import { ProductCard } from "../components/ProductCard";
 import { useCategories } from "../context/CategoryContext";
@@ -8,14 +8,18 @@ import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext";
 import { ImageWithFallback } from "../components/ImageWithFallback";
 import { SEO } from "../components/SEO";
+import { LogoMotion3D } from "../components/LogoMotion3D";
+import { REPLAY_INTRO_EVENT } from "../components/LogoIntroOverlay";
 
 export const Home: React.FC = () => {
   const { categories, loading: categoriesLoading } = useCategories();
   const { settings, formatPrice } = useSettings();
-  const { t, tCategory } = useLanguage();
+  const { t, tCategory, language } = useLanguage();
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [loading, setLoading] = useState(true);
+  const [heroViewMode, setHeroViewMode] = useState<"3d" | "product">("3d");
+  const [heroReplayKey, setHeroReplayKey] = useState(0);
 
   const getConditionLabel = (cond?: string) => {
     if (!cond) return "";
@@ -82,9 +86,15 @@ export const Home: React.FC = () => {
         description="Shop 100% genuine smartphones, tablets, audio, and mobile accessories with official warranties and cash on delivery."
       />
 
-      {/* Hero Banner (Dynamic from API featured hardware) */}
-      <section className="relative bg-[#15161d] text-white overflow-hidden py-16 md:py-24 border-b border-gray-800">
-        <div className="w-full px-4 sm:px-6 lg:px-10 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      {/* Hero Banner (Dynamic from API featured hardware + Interactive 3D Logo Stage) */}
+      <section className="relative bg-[#15161d] text-white overflow-hidden py-14 md:py-20 border-b border-gray-800">
+        <div
+          className="pointer-events-none absolute -top-28 right-0 w-[520px] h-[520px] rounded-full opacity-30 blur-3xl"
+          style={{
+            background: "radial-gradient(circle, rgba(0,119,254,0.45) 0%, rgba(56,189,248,0.12) 45%, transparent 70%)",
+          }}
+        />
+        <div className="w-full px-4 sm:px-6 lg:px-10 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center">
           {loading ? (
             <div className="space-y-6 animate-pulse">
               <div className="h-6 w-36 bg-gray-800 rounded-full" />
@@ -152,45 +162,141 @@ export const Home: React.FC = () => {
           )}
 
           <div className="relative">
-            {loading ? (
-              <div className="aspect-video sm:aspect-[4/3] rounded-2xl bg-gray-800 animate-pulse border border-gray-800" />
-            ) : heroProduct ? (
-              <div className="relative aspect-video sm:aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border border-gray-800 bg-[#1e1f29]">
-                <ImageWithFallback
-                  src={
-                    heroProduct.images[0] ||
-                    "/phone-placeholder.svg"
-                  }
-                  alt={heroProduct.title}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-6">
-                  <div>
-                    <span className="text-xs font-bold text-[#0077fe] uppercase tracking-wider">
-                      {heroProduct.compare && heroProduct.compare > heroProduct.price
-                      ? t("hero.specialOffer")
-                        : t("hero.verifiedStock")}
-                    </span>
-                    <p className="text-xl font-bold text-white">
-                      {formatPrice(heroProduct.price)}
-                      {heroProduct.compare && heroProduct.compare > heroProduct.price && (
-                        <span className="text-xs text-gray-400 line-through ml-2">
-                          {formatPrice(heroProduct.compare)}
-                        </span>
-                      )}
-                    </p>
-                  </div>
+            <div className="relative aspect-video sm:aspect-[4/3] rounded-2xl overflow-hidden shadow-[0_0_50px_rgba(0,119,254,0.2)] border border-[#0077fe]/30 bg-[#050814]">
+              {/* Ambient radial glow inside 3D studio frame */}
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(circle at 50% 48%, rgba(0,119,254,0.22) 0%, rgba(56,189,248,0.06) 42%, rgba(5,8,20,0.95) 80%)",
+                }}
+              />
+
+              {/* Top controls: View switcher + Impact Replay + Fullscreen Intro */}
+              <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+                <div className="inline-flex items-center rounded-full border border-white/10 bg-[#0b1020]/80 p-0.5 backdrop-blur-md pointer-events-auto">
+                  <button
+                    type="button"
+                    onClick={() => setHeroViewMode("3d")}
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider transition ${
+                      heroViewMode === "3d"
+                        ? "bg-[#0077fe] text-white shadow-[0_0_12px_rgba(0,119,254,0.65)]"
+                        : "text-gray-300 hover:text-white"
+                    }`}
+                  >
+                    <Zap className="w-3 h-3" />
+                    Logo 3D
+                  </button>
+                  {heroProduct && (
+                    <button
+                      type="button"
+                      onClick={() => setHeroViewMode("product")}
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider transition ${
+                        heroViewMode === "product"
+                          ? "bg-[#0077fe] text-white shadow-[0_0_12px_rgba(0,119,254,0.65)]"
+                          : "text-gray-300 hover:text-white"
+                      }`}
+                    >
+                      {language === "ar" ? "المنتج" : "Produit"}
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1.5 pointer-events-auto">
+                  {heroViewMode === "3d" && (
+                    <button
+                      type="button"
+                      onClick={() => setHeroReplayKey((k) => k + 1)}
+                      title={language === "ar" ? "إعادة تشغيل التأثير" : "Rejouer l'impact 3D"}
+                      className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#0b1020]/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-sky-200 backdrop-blur-md transition hover:border-[#0077fe] hover:bg-[#0077fe]/20 hover:text-white"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span className="hidden sm:inline">
+                        {language === "ar" ? "إعادة" : "Impact"}
+                      </span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new Event(REPLAY_INTRO_EVENT))}
+                    title={language === "ar" ? "عرض المقدمة كاملة" : "Intro plein écran"}
+                    className="inline-flex items-center justify-center rounded-full border border-white/15 bg-[#0b1020]/80 p-1.5 text-gray-300 backdrop-blur-md transition hover:border-[#0077fe] hover:bg-[#0077fe]/20 hover:text-white"
+                    aria-label="Rejouer l'intro plein écran"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
-            ) : (
-              <div className="relative aspect-video sm:aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border border-gray-800 bg-[#1e1f29]">
-                <ImageWithFallback
-                  src="/showroom.jpg"
-                  alt="Jabour Phone verified devices"
-                  className="w-full h-full object-cover object-[center_35%]"
-                />
-              </div>
-            )}
+
+              {/* 3D Motion Graphic Stage or Featured Product Photo */}
+              {heroViewMode === "3d" || !heroProduct ? (
+                <>
+                  <LogoMotion3D
+                    mode="hero"
+                    replayTrigger={heroReplayKey}
+                    onClick={() => setHeroReplayKey((k) => k + 1)}
+                    className="z-10"
+                  />
+
+                  {/* Featured Product quick overlay pill when loaded */}
+                  {heroProduct && (
+                    <Link
+                      to={`/product/${heroProduct.handle}`}
+                      className="group absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0b1020]/80 px-3.5 py-2.5 backdrop-blur-md transition hover:border-[#0077fe]/60 hover:bg-[#0f172a]/90"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <ImageWithFallback
+                          src={heroProduct.images[0] || "/phone-placeholder.svg"}
+                          alt={heroProduct.title}
+                          className="w-10 h-10 rounded-lg object-cover border border-white/10 flex-shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <span className="block text-[10px] font-bold uppercase tracking-wider text-[#38bdf8]">
+                            {heroProduct.compare && heroProduct.compare > heroProduct.price
+                              ? t("hero.specialOffer")
+                              : t("hero.verifiedStock")}
+                          </span>
+                          <p className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-[#38bdf8] transition-colors">
+                            {heroProduct.title}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <span className="text-sm font-black text-white">
+                          {formatPrice(heroProduct.price)}
+                        </span>
+                        <ArrowRight className="w-4 h-4 text-[#0077fe] transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
+                      </div>
+                    </Link>
+                  )}
+                </>
+              ) : (
+                <>
+                  <ImageWithFallback
+                    src={heroProduct.images[0] || "/phone-placeholder.svg"}
+                    alt={heroProduct.title}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-6">
+                    <div>
+                      <span className="text-xs font-bold text-[#0077fe] uppercase tracking-wider">
+                        {heroProduct.compare && heroProduct.compare > heroProduct.price
+                          ? t("hero.specialOffer")
+                          : t("hero.verifiedStock")}
+                      </span>
+                      <p className="text-xl font-bold text-white">
+                        {formatPrice(heroProduct.price)}
+                        {heroProduct.compare && heroProduct.compare > heroProduct.price && (
+                          <span className="text-xs text-gray-400 line-through ml-2">
+                            {formatPrice(heroProduct.compare)}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </section>
