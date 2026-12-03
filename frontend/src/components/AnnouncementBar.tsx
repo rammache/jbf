@@ -25,15 +25,15 @@ export const AnnouncementBar: React.FC = () => {
 
   return (
     <div className="bg-[#15161d] text-white py-1.5 border-b border-gray-800 text-xs font-medium tracking-wide">
-      <div className="w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        <div className="flex-1 text-center transition-opacity duration-500 overflow-hidden text-ellipsis whitespace-nowrap">
+      <div className="w-full px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
+        <div className="flex-1 min-w-0 text-center transition-opacity duration-500 overflow-hidden text-ellipsis whitespace-nowrap">
           <span>{announcements[index]}</span>
         </div>
-          {/* Hidden on desktop (lg:hidden) because Navbar header displays LanguageSwitcher */}
-          <div className="flex-shrink-0 ms-2 lg:hidden">
-            <LanguageSwitcher variant="dark" />
-          </div>
+        {/* Hidden on desktop (lg:hidden) because Navbar header displays LanguageSwitcher */}
+        <div className="flex-shrink-0 ms-1 lg:hidden">
+          <LanguageSwitcher variant="dark" />
         </div>
+      </div>
       </div>
       );
 };

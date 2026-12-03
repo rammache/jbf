@@ -255,10 +255,10 @@ export const AdminSettings: React.FC = () => {
       </div>
 
       {/* Tabs Bar */}
-      <div className="flex items-center gap-2 border-b border-gray-200 overflow-x-auto pb-px">
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-gray-200 pb-px">
         <button
           onClick={() => setActiveTab("profile")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap ${
+          className={`flex items-center gap-2 px-3 sm:px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap ${
             activeTab === "profile"
               ? "border-[#0077fe] text-[#0077fe]"
               : "border-transparent text-gray-500 hover:text-[#15161d]"
@@ -681,14 +681,14 @@ export const AdminSettings: React.FC = () => {
                       : "bg-gray-100 text-gray-800 border-gray-200";
 
                   return (
-                    <div key={user.id} className="p-4 flex items-center justify-between hover:bg-gray-50/50">
-                      <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-full bg-blue-50 text-[#0077fe] font-black text-xs flex items-center justify-center">
+                    <div key={user.id} className="p-4 flex items-center justify-between gap-3 hover:bg-gray-50/50">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="h-10 w-10 flex-shrink-0 rounded-full bg-blue-50 text-[#0077fe] font-black text-xs flex items-center justify-center">
                           {user.name.charAt(0).toUpperCase()}
                         </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold text-xs text-[#15161d]">{user.name}</span>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <span className="font-bold text-xs text-[#15161d] truncate">{user.name}</span>
                             {isCurrent && (
                               <span className="rounded bg-red-100 px-1.5 py-0.2 text-[9px] font-bold text-[#0077fe] uppercase">
                                 {t("admin.settings.youBadge")}
@@ -700,11 +700,11 @@ export const AdminSettings: React.FC = () => {
                               {t(`admin.settings.roles.${user.role}`)}
                             </span>
                           </div>
-                          <p className="text-[11px] text-gray-400 mt-0.5">{user.email}</p>
+                          <p className="text-[11px] text-gray-400 mt-0.5 truncate">{user.email}</p>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-shrink-0">
                         {!isCurrent && (
                           <button
                             onClick={() => handleDeleteAdminUser(user.id, user.name)}

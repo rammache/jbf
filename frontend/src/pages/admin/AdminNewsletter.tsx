@@ -276,9 +276,58 @@ export const AdminNewsletter: React.FC = () => {
         </form>
       </div>
 
-      {/* Subscribers Table */}
+      {/* Subscribers List */}
       <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Cards */}
+        <div className="md:hidden divide-y divide-gray-100 text-xs">
+          {loading && subscribers.length === 0 ? (
+            <div className="py-12 text-center text-gray-500">
+              <RefreshCw className="w-6 h-6 animate-spin mx-auto text-[#0077fe] mb-2" />
+              {t("admin.newsletter.loading")}
+            </div>
+          ) : subscribers.length === 0 ? (
+            <div className="py-12 px-4 text-center text-gray-500">
+              <Mail className="w-8 h-8 mx-auto text-gray-300 mb-2" />
+              <p className="font-bold text-[#15161d]">{t("admin.newsletter.emptyTitle")}</p>
+              <p className="text-[11px] text-gray-400 mt-1">
+                {searchQuery
+                  ? t("admin.newsletter.emptySearch", { query: searchQuery })
+                  : t("admin.newsletter.emptyDefault")}
+              </p>
+            </div>
+          ) : (
+            subscribers.map((subscriber, index) => {
+              const itemNumber = (page - 1) * 15 + index + 1;
+              const dateStr = new Date(subscriber.subscribedAt).toLocaleDateString(
+                language === "ar" ? "ar-MA" : "fr-FR",
+                { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }
+              );
+              return (
+                <div key={subscriber.id} className="p-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="font-mono text-[11px] text-gray-400 flex-shrink-0">#{itemNumber}</span>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#15161d] truncate">{subscriber.email}</p>
+                      <p className="text-[11px] text-gray-400 mt-0.5">{dateStr}</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => handleDeleteSubscriber(subscriber.id, subscriber.email)}
+                    disabled={deletingId === subscriber.id}
+                    className="flex-shrink-0 inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] font-bold text-red-600 hover:bg-red-100 transition disabled:opacity-50"
+                    title={t("admin.newsletter.removeTooltip")}
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    <span>{t("admin.newsletter.removeBtn")}</span>
+                  </button>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block">
           <table className="w-full text-start border-collapse">
             <thead>
               <tr className="border-b border-gray-200 bg-[#fbfbfb] text-[10px] font-bold uppercase tracking-wider text-gray-500">

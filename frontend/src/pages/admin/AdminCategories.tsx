@@ -385,8 +385,8 @@ export const AdminCategories: React.FC = () => {
       </div>
 
       {/* Search and Filter */}
-      <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
-        <div className="relative flex-1 max-w-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
+        <div className="relative flex-1 sm:max-w-sm">
           <Search className="absolute start-3 top-2.5 h-4 w-4 text-gray-400" />
           <input
             type="text"
@@ -401,7 +401,7 @@ export const AdminCategories: React.FC = () => {
         </p>
       </div>
 
-      {/* Categories Table */}
+      {/* Categories List */}
       <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
         {loading ? (
           <div className="flex h-64 flex-col items-center justify-center gap-3">
@@ -417,8 +417,104 @@ export const AdminCategories: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-start text-xs">
+          <>
+            {/* Mobile Cards */}
+            <div className="md:hidden divide-y divide-gray-200 text-xs">
+              {filteredCategories.map((cat, index) => {
+                const productCount = cat._count?.products ?? 0;
+                return (
+                  <div key={cat.id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        {cat.image ? (
+                          <img
+                            src={cat.image}
+                            alt={cat.name}
+                            className="h-11 w-11 flex-shrink-0 rounded border border-gray-200 object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded border border-dashed border-gray-200 bg-gray-50 text-gray-400">
+                            <ImageIcon className="h-4 w-4" />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <p className="font-bold text-[#15161d] truncate">{cat.name}</p>
+                          <p className="font-mono text-[10px] text-gray-400 truncate">/{cat.slug}</p>
+                          {cat.description && (
+                            <p className="text-[11px] text-gray-500 line-clamp-1 mt-0.5">{cat.description}</p>
+                          )}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleToggleActive(cat)}
+                        className={`flex-shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition ${
+                          cat.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-600"
+                        }`}
+                      >
+                        <span className={`h-1.5 w-1.5 rounded-full ${cat.isActive ? "bg-green-600" : "bg-gray-400"}`} />
+                        {cat.isActive ? t("admin.common.active") : t("admin.common.inactive")}
+                      </button>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1">
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">
+                          <Package className="h-3 w-3" /> {productCount}
+                        </span>
+                        <div className="inline-flex items-center gap-1 rounded border border-gray-200 px-1.5 py-0.5">
+                          <button
+                            type="button"
+                            onClick={() => handleMoveCategory(index, "up")}
+                            disabled={index === 0}
+                            className="p-0.5 text-gray-400 hover:text-gray-700 disabled:opacity-30"
+                            title={t("admin.categories.moveUp")}
+                          >
+                            <ArrowUp className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="font-mono text-[11px] font-bold text-gray-600">
+                            {cat.sortOrder ?? index}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleMoveCategory(index, "down")}
+                            disabled={index === categories.length - 1}
+                            className="p-0.5 text-gray-400 hover:text-gray-700 disabled:opacity-30"
+                            title={t("admin.categories.moveDown")}
+                          >
+                            <ArrowDown className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEdit(cat)}
+                          className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-[#15161d]"
+                          title={t("admin.categories.editCategoryTitle")}
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenDelete(cat)}
+                          className="rounded p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600"
+                          title={t("admin.categories.deleteCategoryTitle")}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block">
+              <table className="w-full text-start text-xs">
               <thead className="border-b border-gray-200 bg-gray-50 text-[10px] font-bold uppercase tracking-wider text-gray-500">
                 <tr>
                   <th className="py-3 px-4 text-center w-20">{t("admin.categories.colOrder")}</th>
@@ -550,14 +646,15 @@ export const AdminCategories: React.FC = () => {
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 
       {/* CREATE / EDIT MODAL */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-lg rounded-xl bg-white shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto">
+          <div className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-xl bg-white shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 bg-gray-50">
               <h3 className="text-sm font-black uppercase tracking-wider text-[#15161d]">
                 {editingCategory
@@ -573,7 +670,7 @@ export const AdminCategories: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmitForm} className="p-6 space-y-4 text-xs">
+            <form onSubmit={handleSubmitForm} className="overflow-y-auto p-6 space-y-4 text-xs">
               {formError && (
                 <div className="rounded border border-red-200 bg-red-50 p-3 text-red-800 font-semibold flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4 flex-shrink-0" />
@@ -692,7 +789,7 @@ export const AdminCategories: React.FC = () => {
               </div>
 
               {/* Sort Order & Active */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-bold text-gray-700 mb-1 uppercase tracking-wider text-[10px]">
                     {t("admin.categories.sortOrderLabel")}
@@ -706,7 +803,7 @@ export const AdminCategories: React.FC = () => {
                   />
                 </div>
 
-                <div className="flex items-center pt-5">
+                <div className="flex items-center sm:pt-5">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"

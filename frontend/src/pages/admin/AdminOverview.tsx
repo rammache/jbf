@@ -225,7 +225,7 @@ export const AdminOverview: React.FC = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-6 bg-white/5 rounded-xl p-4 border border-white/10">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 bg-white/5 rounded-xl p-4 border border-white/10">
               <div>
                 <p className="text-[10px] uppercase font-bold text-gray-400">{t("admin.overview.totalSales")}</p>
                 <p className="text-base font-black text-white mt-0.5">
@@ -288,17 +288,17 @@ export const AdminOverview: React.FC = () => {
             <span className="text-xs font-bold text-gray-500">{t("admin.overview.sevenDayTotal")}</span>
           </div>
 
-          <div className="grid grid-cols-7 gap-2 pt-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-2">
             {metrics.revenueTrend.map((day) => {
               const maxVal = Math.max(...metrics.revenueTrend.map((d) => d.revenue), 100);
               const heightPct = Math.max(12, Math.round((day.revenue / maxVal) * 100));
 
               return (
-                <div key={day.date} className="flex flex-col items-center gap-2">
-                  <span className="text-[11px] font-bold text-gray-700">
+                <div key={day.date} className="flex flex-col items-center gap-2 min-w-0">
+                  <span className="text-[11px] font-bold text-gray-700 truncate max-w-full">
                     {formatPrice(day.revenue)}
                   </span>
-                  <div className="w-full bg-gray-100 h-28 rounded-lg flex items-end p-1">
+                  <div className="w-full bg-gray-100 h-24 sm:h-28 rounded-lg flex items-end p-1">
                     <div
                       style={{ height: `${heightPct}%` }}
                       className="w-full bg-[#15161d] hover:bg-[#0077fe] transition rounded-md"
@@ -309,7 +309,7 @@ export const AdminOverview: React.FC = () => {
                       })}
                     />
                   </div>
-                  <span className="text-[10px] font-bold text-gray-500 uppercase">
+                  <span className="text-[10px] font-bold text-gray-500 uppercase truncate max-w-full">
                     {day.date}
                   </span>
                 </div>
@@ -444,7 +444,46 @@ export const AdminOverview: React.FC = () => {
           </Link>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Cards */}
+        <div className="md:hidden divide-y divide-gray-100">
+          {metrics?.recentOrders && metrics.recentOrders.length > 0 ? (
+            metrics.recentOrders.map((order) => (
+              <div key={order.id} className="p-4 space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-bold text-[#0077fe]">{order.orderNumber}</span>
+                  <span
+                    className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border uppercase ${getStatusBadge(
+                      order.status
+                    )}`}
+                  >
+                    {t(`admin.orders.statusLabels.${order.status}`) !== `admin.orders.statusLabels.${order.status}`
+                      ? t(`admin.orders.statusLabels.${order.status}`)
+                      : order.status}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-bold text-[#15161d] truncate">{order.customerName}</p>
+                    <p className="text-[11px] text-gray-400 truncate">{order.customerEmail}</p>
+                  </div>
+                  <div className="text-end flex-shrink-0">
+                    <p className="font-black text-[#15161d]">{formatPrice(order.totalAmount)}</p>
+                    <p className="text-[10px] text-gray-400">
+                      {order.paymentMethod} · {new Date(order.createdAt).toLocaleDateString(language === "ar" ? "ar-MA" : "fr-FR")}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="py-8 text-center text-xs text-gray-400">
+              {t("admin.overview.noOrdersYet")}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block">
           <table className="w-full text-start border-collapse text-xs">
             <thead>
               <tr className="border-b border-gray-200 bg-[#fbfbfb] text-[10px] font-bold uppercase tracking-wider text-gray-500">
@@ -549,8 +588,37 @@ export const AdminOverview: React.FC = () => {
                 </div>
               </div>
 
+              {/* Product Profit Mobile Cards */}
+              <div className="md:hidden divide-y divide-gray-100 rounded-xl border border-gray-200 overflow-hidden">
+                {profitReport.items.map((item) => (
+                  <div key={item.id} className="p-3.5 space-y-1.5 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-bold text-[#15161d]">{item.title}</p>
+                        {item.supplier && (
+                          <p className="text-[10px] text-gray-400">
+                            {t("admin.overview.supplierPrefix", { supplier: item.supplier })}
+                          </p>
+                        )}
+                      </div>
+                      <span className="font-black text-[#15161d] flex-shrink-0">
+                        {formatPrice(item.totalProfit)}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-500">
+                      <span>{t("admin.overview.supplierCost")}: {formatPrice(item.costPrice)}</span>
+                      <span>{t("admin.overview.retailPrice")}: {formatPrice(item.sellingPrice)}</span>
+                      <span className="text-green-600 font-bold">
+                        +{formatPrice(item.unitProfit)} ({item.marginPercent}%)
+                      </span>
+                      <span>{t("admin.overview.soldCol")}: <strong className="text-[#15161d]">{item.unitsSold}</strong></span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
               {/* Product Profit Table */}
-              <div className="rounded-xl border border-gray-200 overflow-hidden">
+              <div className="hidden md:block rounded-xl border border-gray-200 overflow-hidden">
                 <table className="w-full text-start border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-gray-200 bg-gray-50 text-[10px] font-bold uppercase tracking-wider text-gray-500">

@@ -682,15 +682,15 @@ export const AdminProducts: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Category Filter */}
-          <div className="flex items-center space-x-1">
-            <Filter className="h-3.5 w-3.5 text-gray-400" />
+          <div className="flex items-center gap-1 w-full sm:w-auto">
+            <Filter className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
             <select
               value={categoryFilter}
               onChange={(e) => {
                 setCategoryFilter(e.target.value);
                 setPage(1);
               }}
-              className="rounded border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-700 focus:border-[#0077fe] focus:outline-none"
+              className="w-full sm:w-auto rounded border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-700 focus:border-[#0077fe] focus:outline-none"
             >
               <option value="">{t("admin.products.allCategories")}</option>
               {categories.map((c) => (
@@ -742,12 +742,12 @@ export const AdminProducts: React.FC = () => {
 
       {/* Bulk Action Toolbar */}
       {selectedIds.length > 0 && (
-        <div className="flex items-center justify-between rounded-lg bg-blue-50 px-4 py-3 border border-blue-200">
-          <div className="flex items-center space-x-2 text-xs font-bold text-blue-900">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg bg-blue-50 px-4 py-3 border border-blue-200">
+          <div className="flex items-center gap-2 text-xs font-bold text-blue-900">
             <CheckSquare className="h-4 w-4 text-blue-600" />
             <span>{t("admin.products.selectedCount", { count: selectedIds.length })}</span>
           </div>
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={bulkActionLoading}
@@ -783,10 +783,131 @@ export const AdminProducts: React.FC = () => {
         </div>
       )}
 
-      {/* Products Table */}
+      {/* Products List */}
       <div className="overflow-hidden rounded-lg bg-white shadow-sm border border-gray-200">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200 text-start text-xs">
+        {/* Mobile Cards */}
+        <div className="md:hidden divide-y divide-gray-100 text-xs">
+          {loading ? (
+            <div className="py-12 text-center text-gray-500">
+              <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#0077fe]" />
+              <span className="mt-2 block font-medium">{t("admin.products.loading")}</span>
+            </div>
+          ) : products.length === 0 ? (
+            <div className="py-12 px-4 text-center text-gray-500">
+              <Package className="mx-auto h-8 w-8 text-gray-300" />
+              <p className="mt-2 font-semibold text-gray-700">{t("admin.products.noFound")}</p>
+              <p className="text-xs text-gray-400">{t("admin.products.noFoundHelp")}</p>
+            </div>
+          ) : (
+            products.map((product) => {
+              const isSelected = selectedIds.includes(product.id);
+              const isFeatured = product.isFeatured ?? product.featured ?? false;
+              const primaryImage = product.images?.[0] || "";
+              const categoryName = typeof product.category === "object" ? product.category.name : product.category;
+              const isOutOfStock = product.stock <= 0;
+              const isLowStock = !isOutOfStock && product.stock <= (product.lowStockThreshold ?? 5);
+
+              return (
+                <div key={product.id} className={`p-4 space-y-3 ${isSelected ? "bg-blue-50/40" : ""}`}>
+                  <div className="flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => handleToggleSelect(product.id)}
+                      className="mt-1 rounded border-gray-300 text-[#0077fe] focus:ring-[#0077fe]"
+                    />
+                    <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded border border-gray-200 bg-gray-100">
+                      {primaryImage ? (
+                        <img src={primaryImage} alt={product.title} className="h-full w-full object-cover" />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-gray-400">
+                          <ImageIcon className="h-5 w-5" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-gray-900 truncate">{product.title}</p>
+                      <p className="text-[11px] text-gray-500 truncate">
+                        {product.brand} · {categoryName || t("admin.products.uncategorized")}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-gray-900">{formatPrice(product.price)}</span>
+                        {isOutOfStock ? (
+                          <span className="inline-flex items-center rounded bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700">
+                            {t("admin.products.outOfStockBadge")}
+                          </span>
+                        ) : isLowStock ? (
+                          <span className="inline-flex items-center rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                            {t("admin.products.lowStockBadge", { count: product.stock })}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center rounded bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-800">
+                            {t("admin.products.inStockBadge", { count: product.stock })}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1">
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        dir="ltr"
+                        onClick={() => handleToggleActive(product)}
+                        title={product.isActive ? t("admin.products.clickToDeactivate") : t("admin.products.clickToActivate")}
+                        className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${product.isActive ? "bg-[#0077fe]" : "bg-gray-300"}`}
+                      >
+                        <span
+                          className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${product.isActive ? "translate-x-4" : "translate-x-0"}`}
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleFeatured(product)}
+                        title={isFeatured ? t("admin.products.removeFeatured") : t("admin.products.markFeatured")}
+                        className={`p-1 transition-colors ${isFeatured ? "text-amber-500" : "text-gray-300 hover:text-gray-500"}`}
+                      >
+                        <Star className={`h-4 w-4 ${isFeatured ? "fill-amber-400" : ""}`} />
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(product)}
+                        title={t("admin.products.editTooltip")}
+                        className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-[#15161d]"
+                      >
+                        <Edit2 className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDuplicate(product)}
+                        title={t("admin.products.duplicateTooltip")}
+                        className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-blue-600"
+                      >
+                        <Copy className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteModalProduct(product)}
+                        title={t("admin.products.deleteTooltip")}
+                        className="rounded p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block">
+          <table className="w-full divide-y divide-gray-200 text-start text-xs">
             <thead className="bg-[#15161d] text-white uppercase tracking-wider font-bold">
               <tr>
                 <th scope="col" className="w-10 px-4 py-3.5 text-center">
@@ -942,6 +1063,7 @@ export const AdminProducts: React.FC = () => {
                       <td className="px-4 py-3 text-center">
                         <button
                           type="button"
+                          dir="ltr"
                           onClick={() => handleToggleActive(product)}
                           title={product.isActive ? t("admin.products.clickToDeactivate") : t("admin.products.clickToActivate")}
                           className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${product.isActive ? "bg-[#0077fe]" : "bg-gray-300"
@@ -1058,7 +1180,7 @@ export const AdminProducts: React.FC = () => {
             </div>
 
             {/* Modal Tab Navigation */}
-            <div className="flex border-b border-gray-200 bg-gray-50/80 px-6">
+            <div className="flex flex-wrap border-b border-gray-200 bg-gray-50/80 px-4 sm:px-6">
               {[
                 { id: "basic", label: t("admin.products.tabBasic") },
                 { id: "pricing", label: t("admin.products.tabPricing") },
@@ -1070,7 +1192,7 @@ export const AdminProducts: React.FC = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`border-b-2 px-4 py-3 text-xs font-bold uppercase tracking-wider transition-colors ${activeTab === tab.id
+                  className={`border-b-2 px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-bold uppercase tracking-wider transition-colors ${activeTab === tab.id
                       ? "border-[#0077fe] text-[#0077fe]"
                       : "border-transparent text-gray-500 hover:text-gray-900"
                     }`}

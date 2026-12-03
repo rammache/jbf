@@ -229,7 +229,7 @@ export const OrderTracking: React.FC = () => {
               <h2 className="text-xl font-black text-[#15161d] font-mono">
                 {order.orderNumber || order.id}
               </h2>
-              <div className="flex items-center gap-3 mt-1 text-xs text-gray-500">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-gray-500">
                 <span className="flex items-center gap-1">
                   <Calendar className="w-3.5 h-3.5" />
                   {new Date(order.createdAt).toLocaleDateString(language === "ar" ? "ar-MA" : "fr-FR", {

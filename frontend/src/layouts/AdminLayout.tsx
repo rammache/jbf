@@ -78,7 +78,7 @@ export const AdminLayout: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f5f7] lg:flex">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#f4f5f7] lg:flex lg:h-screen lg:overflow-hidden">
       {sidebarOpen && (
         <button
           type="button"
@@ -89,11 +89,11 @@ export const AdminLayout: React.FC = () => {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 rtl:left-auto rtl:right-0 z-50 flex w-64 flex-col bg-[#15161d] text-white transition-transform duration-200 lg:static lg:translate-x-0 rtl:lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 rtl:left-auto rtl:right-0 z-50 flex w-64 flex-shrink-0 flex-col bg-[#15161d] text-white transition-transform duration-200 lg:static lg:h-full lg:translate-x-0 rtl:lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full rtl:translate-x-full"
         }`}
       >
-        <div className="flex h-20 items-center justify-between border-b border-white/10 px-5">
+        <div className="flex h-16 sm:h-20 items-center justify-between border-b border-white/10 px-5">
           <BrandLogo variant="light" size="sm" showLink={false} />
           <button
             type="button"
@@ -111,7 +111,7 @@ export const AdminLayout: React.FC = () => {
           </p>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3 py-2">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
           {navigation.map((item) => {
             const Icon = item.icon;
 
@@ -152,7 +152,14 @@ export const AdminLayout: React.FC = () => {
           })}
         </nav>
 
-        <div className="border-t border-white/10 p-4">
+        <div className="border-t border-white/10 p-4 space-y-2">
+          <Link
+            to="/"
+            onClick={() => setSidebarOpen(false)}
+            className="flex items-center gap-2 rounded border border-white/15 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-gray-200 transition hover:border-[#0077fe] hover:text-white sm:hidden"
+          >
+            <Store className="h-4 w-4 text-[#0077fe]" /> {t("admin.layout.viewStore")}
+          </Link>
           <Link
             to="/admin/settings"
             onClick={() => setSidebarOpen(false)}
@@ -174,27 +181,27 @@ export const AdminLayout: React.FC = () => {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-gray-200 bg-white px-4 sm:px-6">
+      <div className="flex min-w-0 flex-1 flex-col lg:h-full lg:overflow-hidden">
+        <header className="sticky top-0 z-30 flex h-16 flex-shrink-0 items-center gap-2 sm:gap-3 border-b border-gray-200 bg-white px-3 sm:px-6">
           <button
             type="button"
-            className="rounded p-2 text-gray-500 hover:bg-gray-100 hover:text-[#15161d] lg:hidden"
+            className="flex-shrink-0 rounded p-2 text-gray-500 hover:bg-gray-100 hover:text-[#15161d] lg:hidden"
             onClick={() => setSidebarOpen(true)}
             aria-label={t("admin.layout.openMenu")}
           >
             <Menu className="h-5 w-5" />
           </button>
 
-          <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[10px] font-bold uppercase tracking-wider text-gray-400">
               {t("admin.layout.adminPanel")}
             </p>
-            <h1 className="truncate text-sm font-black uppercase tracking-wide text-[#15161d]">
+            <h1 className="truncate text-xs sm:text-sm font-black uppercase tracking-wide text-[#15161d]">
               {pageTitle}
             </h1>
           </div>
 
-          <div className="ms-auto flex items-center gap-2">
+          <div className="ms-auto flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
             {logoutError && (
               <span className="hidden text-[11px] font-semibold text-red-600 md:inline">
                 {logoutError}
@@ -205,7 +212,7 @@ export const AdminLayout: React.FC = () => {
 
             <Link
               to="/"
-              className="hidden items-center gap-2 rounded border border-gray-200 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-gray-600 transition hover:border-[#0077fe] hover:text-[#0077fe] sm:inline-flex"
+              className="hidden items-center gap-2 rounded border border-gray-200 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-gray-600 transition hover:border-[#0077fe] hover:text-[#0077fe] sm:inline-flex whitespace-nowrap"
             >
               <Store className="h-4 w-4" /> {t("admin.layout.viewStore")}
             </Link>
@@ -214,7 +221,8 @@ export const AdminLayout: React.FC = () => {
               type="button"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="inline-flex items-center gap-2 rounded bg-[#15161d] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-white transition hover:bg-[#2a2c38] disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex items-center gap-2 rounded bg-[#15161d] px-2.5 sm:px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-white transition hover:bg-[#2a2c38] disabled:cursor-not-allowed disabled:opacity-70 whitespace-nowrap"
+              title={t("admin.layout.signOut")}
             >
               {loggingOut ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -226,7 +234,7 @@ export const AdminLayout: React.FC = () => {
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="flex-1 overflow-y-auto overflow-x-clip px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
           {forbiddenError && (
             <div
               role="alert"

@@ -65,7 +65,7 @@ export const CartDrawer: React.FC = () => {
         aria-hidden="true"
       />
 
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
+      <div className="fixed inset-y-0 end-0 max-w-full flex ps-6 sm:ps-10">
         <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between">
           {/* Header */}
           <div className="p-5 border-b border-gray-200 flex items-center justify-between bg-[#15161d] text-white">
@@ -111,7 +111,7 @@ export const CartDrawer: React.FC = () => {
                     alt={item.title}
                     className="w-20 h-20 object-cover rounded bg-white flex-shrink-0"
                   />
-                  <div className="flex-1 flex flex-col justify-between">
+                  <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div>
                       <div className="flex justify-between items-start">
                         <Link

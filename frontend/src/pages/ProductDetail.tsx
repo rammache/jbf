@@ -212,13 +212,13 @@ export const ProductDetail: React.FC = () => {
           </div>
 
           {product.images.length > 1 && (
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-2.5 sm:gap-3">
               {product.images.map((img, i) => (
                 <button
                   key={i}
                   type="button"
                   onClick={() => setActiveImage(img)}
-                  className={`w-20 h-20 rounded-lg overflow-hidden border-2 bg-white transition ${activeImage === img ? "border-[#0077fe] shadow-md" : "border-gray-200 opacity-70 hover:opacity-100"
+                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden border-2 bg-white transition ${activeImage === img ? "border-[#0077fe] shadow-md" : "border-gray-200 opacity-70 hover:opacity-100"
                     }`}
                 >
                   <ImageWithFallback src={img} alt={`Thumbnail ${i}`} className="w-full h-full object-cover" />
@@ -269,7 +269,7 @@ export const ProductDetail: React.FC = () => {
           </div>
 
           {/* Pricing */}
-          <div className="p-4 bg-gray-50 rounded-lg border border-gray-200 flex items-baseline gap-3">
+          <div className="p-4 bg-gray-50 rounded-lg border border-gray-200 flex flex-wrap items-baseline gap-3">
             <span className="text-3xl font-black text-[#0077fe]">
               {formatPrice(product.price)}
             </span>
@@ -286,7 +286,7 @@ export const ProductDetail: React.FC = () => {
           </div>
 
           {/* Stock Status Indicator */}
-          <div className="flex items-center space-x-2 rtl:space-x-reverse text-xs">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             {product.stock <= 0 ? (
               <span className="inline-flex items-center rounded-full bg-red-100 px-3 py-1 font-bold text-red-700">
                 {t("shop.outOfStock")}
@@ -313,7 +313,7 @@ export const ProductDetail: React.FC = () => {
               <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
                 {t("product.color")}: <span className="text-[#15161d]">{selectedFinish}</span>
               </label>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 {product.finishes.map((finish) => (
                   <button
                     key={finish}

@@ -313,7 +313,7 @@ export const AdminCoupons: React.FC = () => {
 
       {/* Filter Tabs & Search */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex flex-wrap items-center gap-1.5">
           {(["all", "active", "inactive"] as const).map((tab) => (
             <button
               key={tab}
@@ -332,7 +332,7 @@ export const AdminCoupons: React.FC = () => {
           ))}
         </div>
 
-        <div className="relative min-w-[240px]">
+        <div className="relative w-full sm:w-auto sm:min-w-[240px]">
           <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
             type="text"
@@ -344,9 +344,86 @@ export const AdminCoupons: React.FC = () => {
         </div>
       </div>
 
-      {/* Coupons Table */}
+      {/* Coupons List */}
       <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Cards */}
+        <div className="md:hidden divide-y divide-gray-100 text-xs">
+          {loading && coupons.length === 0 ? (
+            <div className="py-12 text-center text-gray-500">
+              <RefreshCw className="w-6 h-6 animate-spin mx-auto text-[#0077fe] mb-2" />
+              {t("admin.coupons.loading")}
+            </div>
+          ) : coupons.length === 0 ? (
+            <div className="py-12 px-4 text-center text-gray-500">
+              <Tag className="w-8 h-8 mx-auto text-gray-300 mb-2" />
+              <p className="font-bold text-[#15161d]">{t("admin.coupons.emptyTitle")}</p>
+              <p className="text-[11px] text-gray-400 mt-1">{t("admin.coupons.emptyDesc")}</p>
+            </div>
+          ) : (
+            coupons.map((coupon) => {
+              const isExpired = coupon.expiresAt && new Date(coupon.expiresAt) < new Date();
+              const isExhausted = coupon.usageLimit !== null && coupon.usageLimit !== undefined && coupon.usedCount >= coupon.usageLimit;
+              return (
+                <div key={coupon.id} className="p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gray-100 border border-gray-200 text-[#15161d] font-mono font-black text-xs">
+                      <Tag className="w-3 h-3 text-[#0077fe]" />
+                      {coupon.code}
+                    </span>
+                    <button
+                      type="button"
+                      dir="ltr"
+                      onClick={() => handleToggleActive(coupon)}
+                      className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${coupon.isActive && !isExpired ? "bg-green-600" : "bg-gray-300"}`}
+                      title={coupon.isActive ? t("admin.coupons.deactivate") : t("admin.coupons.activate")}
+                    >
+                      <span
+                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${coupon.isActive && !isExpired ? "translate-x-4" : "translate-x-0"}`}
+                      />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-bold text-[#15161d]">
+                        {coupon.discountType === "PERCENTAGE"
+                          ? `${coupon.discountValue}% ${t("admin.coupons.offSuffix")}`
+                          : `${formatPrice(coupon.discountValue)} ${t("admin.coupons.offSuffix")}`}
+                      </p>
+                      <p className="text-[11px] text-gray-500 mt-0.5">
+                        {t("admin.coupons.colMinOrder")}: {coupon.minOrderAmount ? formatPrice(coupon.minOrderAmount) : t("admin.coupons.noMinimum")} · {t("admin.coupons.colUsage")}: {coupon.usedCount}/{coupon.usageLimit ? coupon.usageLimit : "∞"}
+                      </p>
+                      <p className="text-[11px] text-gray-400 mt-0.5">
+                        {t("admin.coupons.colExpiry")}: {coupon.expiresAt ? new Date(coupon.expiresAt).toLocaleDateString(language === "ar" ? "ar-MA" : "fr-MA") : t("admin.coupons.never")}
+                        {isExpired && <span className="ms-1.5 rounded bg-red-100 text-red-700 text-[9px] font-bold uppercase px-1.5 py-0.2">{t("admin.coupons.expired")}</span>}
+                        {isExhausted && <span className="ms-1.5 text-[10px] font-bold text-red-600">{t("admin.coupons.exhausted")}</span>}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <button
+                        onClick={() => openEditModal(coupon)}
+                        className="p-1.5 text-gray-500 hover:text-[#15161d] hover:bg-gray-100 rounded-lg transition"
+                        title={t("admin.coupons.editTooltip")}
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteCoupon(coupon.id, coupon.code)}
+                        className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition"
+                        title={t("admin.coupons.deleteTooltip")}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block">
           <table className="w-full text-start border-collapse">
             <thead>
               <tr className="border-b border-gray-200 bg-[#fbfbfb] text-[10px] font-bold uppercase tracking-wider text-gray-500">
@@ -439,6 +516,7 @@ export const AdminCoupons: React.FC = () => {
                       <td className="py-3.5 px-5 text-center">
                         <button
                           type="button"
+                          dir="ltr"
                           onClick={() => handleToggleActive(coupon)}
                           className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${coupon.isActive && !isExpired ? "bg-green-600" : "bg-gray-300"
                             }`}
@@ -479,8 +557,8 @@ export const AdminCoupons: React.FC = () => {
 
       {/* Create / Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
+          <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-gray-100 pb-4">
               <div className="flex items-center gap-2">
                 <div className="h-8 w-8 rounded-lg bg-blue-50 text-[#0077fe] flex items-center justify-center font-bold">
@@ -521,7 +599,7 @@ export const AdminCoupons: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-gray-700">
                     {t("admin.coupons.discountTypeLabel")}
@@ -560,7 +638,7 @@ export const AdminCoupons: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-gray-700">
                     {t("admin.coupons.minOrderLabel", { currency: currencySymbol })}
@@ -592,7 +670,7 @@ export const AdminCoupons: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-gray-700">
                     {t("admin.coupons.usageLimitLabel")}

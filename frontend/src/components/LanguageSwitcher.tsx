@@ -42,7 +42,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
       <button
         type="button"
         onClick={() => setLanguage("fr")}
-        className={`px-2 py-0.5 text-xs font-bold rounded-full transition-all duration-200 focus:outline-none ${
+        className={`whitespace-nowrap px-2 py-0.5 text-[11px] sm:text-xs font-bold rounded-full transition-all duration-200 focus:outline-none ${
           language === "fr"
             ? "bg-[#0077fe] text-white shadow-xs"
             : inactiveTextClass
@@ -56,7 +56,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
       <button
         type="button"
         onClick={() => setLanguage("ar")}
-        className={`px-2 py-0.5 text-xs font-arabic font-bold rounded-full transition-all duration-200 focus:outline-none ${
+        className={`whitespace-nowrap px-2 py-0.5 text-[11px] sm:text-xs font-arabic font-bold rounded-full transition-all duration-200 focus:outline-none ${
           language === "ar"
             ? "bg-[#0077fe] text-white shadow-xs"
             : inactiveTextClass

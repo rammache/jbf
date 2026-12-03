@@ -302,13 +302,13 @@ export const AdminOrders: React.FC = () => {
         {/* Toolbar */}
         <div className="p-4 border-b border-gray-200 space-y-3">
           {/* Status Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <button
               onClick={() => {
                 setSelectedStatus("ALL");
                 setPage(1);
               }}
-              className={`px-3 py-1.5 rounded-lg font-bold transition flex-shrink-0 ${selectedStatus === "ALL"
+              className={`px-3 py-1.5 rounded-lg font-bold transition ${selectedStatus === "ALL"
                   ? "bg-[#15161d] text-white"
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                 }`}
@@ -372,8 +372,124 @@ export const AdminOrders: React.FC = () => {
           </div>
         )}
 
-        {/* Orders Table */}
-        <div className="overflow-x-auto">
+        {/* Orders List */}
+        {/* Mobile Cards */}
+        <div className="md:hidden divide-y divide-gray-100 text-xs">
+          {loading ? (
+            <div className="py-12 text-center text-gray-400">
+              <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#0077fe]" />
+              <p className="mt-2 text-xs">{t("admin.orders.loading")}</p>
+            </div>
+          ) : orders.length === 0 ? (
+            <div className="py-12 px-4 text-center text-gray-400">
+              <ShoppingCart className="w-10 h-10 mx-auto text-gray-300" />
+              <p className="mt-2 text-sm font-bold text-gray-600">{t("admin.orders.noFound")}</p>
+              <p className="text-xs text-gray-400">
+                {debouncedSearch || selectedStatus !== "ALL"
+                  ? t("admin.orders.noFoundFilter")
+                  : t("admin.orders.noFoundEmpty")}
+              </p>
+            </div>
+          ) : (
+            orders.map((order) => {
+              const statusConf = STATUS_CONFIG[order.status] || STATUS_CONFIG.PENDING;
+              return (
+                <div key={order.id} className="p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      onClick={() => setSelectedOrder(order)}
+                      className="font-mono font-bold text-[#15161d] hover:text-[#0077fe] flex items-center gap-1"
+                    >
+                      <span>{order.orderNumber}</span>
+                      <Eye className="w-3.5 h-3.5 text-[#0077fe]" />
+                    </button>
+
+                    <select
+                      value={order.status}
+                      onChange={(e) => handleUpdateStatus(order.id, e.target.value as OrderStatus)}
+                      disabled={actionLoading}
+                      className={`text-[11px] font-bold px-2.5 py-1 rounded-full border cursor-pointer focus:outline-none ${statusConf.bg} ${statusConf.color} ${statusConf.border}`}
+                    >
+                      {STATUS_LIST.map((st) => (
+                        <option key={st} value={st}>
+                          {statusLabel(st)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-bold text-gray-900 truncate">{order.customerName}</p>
+                      <p className="text-[11px] text-gray-500 font-mono">{order.customerPhone}</p>
+                      <p className="text-[11px] text-gray-400 truncate">{order.city || "—"}</p>
+                    </div>
+                    <div className="text-end flex-shrink-0">
+                      <p className="font-bold text-gray-900 text-sm">{formatPrice(order.totalAmount)}</p>
+                      <p className="text-[10px] text-gray-400">
+                        {order.paymentMethod === "CARD" ? t("admin.orders.cardOnDelivery") : t("admin.orders.cashOnDelivery")}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-0.5 text-[11px] text-gray-600 bg-gray-50 rounded-lg p-2.5">
+                    {order.items.slice(0, 2).map((item) => (
+                      <p key={item.id} className="truncate">
+                        <span className="font-semibold">{item.quantity}x</span> {item.productTitle}
+                      </p>
+                    ))}
+                    {order.items.length > 2 && (
+                      <p className="text-[10px] text-gray-400">
+                        {t("admin.orders.moreItems", { count: order.items.length - 2 })}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-[11px] text-gray-400">
+                      {new Date(order.createdAt).toLocaleDateString(language === "ar" ? "ar-MA" : "fr-MA", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric"
+                      })}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedOrder(order)}
+                        className="p-1.5 text-gray-500 hover:text-[#0077fe] hover:bg-gray-100 rounded transition"
+                        title={t("admin.orders.viewDetails")}
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+                      {order.status !== "CANCELLED" && (
+                        <button
+                          type="button"
+                          onClick={() => setOrderToCancel(order)}
+                          className="p-1.5 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded transition"
+                          title={t("admin.orders.cancelOrderTooltip")}
+                        >
+                          <XCircle className="w-4 h-4" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setOrderToDelete(order)}
+                        className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition"
+                        title={t("admin.orders.deleteOrderTooltip")}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block">
           <table className="w-full text-start border-collapse text-xs">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
