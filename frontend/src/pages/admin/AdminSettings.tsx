@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Store,
   CreditCard,
@@ -23,7 +24,7 @@ import {
   Star,
   Sparkles
 } from "lucide-react";
-import { api, ApiError } from "../../api";
+import { api, ApiError, resolveMediaUrl } from "../../api";
 import { useAuth } from "../../context/AuthContext";
 import { useSettings } from "../../context/SettingsContext";
 import { useLanguage } from "../../context/LanguageContext";
@@ -33,6 +34,7 @@ import { resolveHeroDisplay } from "../../utils/heroDisplay";
 type SettingsTab = "profile" | "media" | "commerce" | "social" | "admins" | "security";
 
 export const AdminSettings: React.FC = () => {
+  const navigate = useNavigate();
   const { admin } = useAuth();
   const { settings, refreshSettings, formatPrice } = useSettings();
   const { t, currencySymbol } = useLanguage();
@@ -96,8 +98,8 @@ export const AdminSettings: React.FC = () => {
       fetchAdminUsers();
     }
     if (activeTab === "media") {
-      fetch("/api/products")
-        .then((res) => res.json())
+      api
+        .get<{ success?: boolean; data?: Product[] }>("/api/products")
         .then((json) => {
           if (json?.success && Array.isArray(json.data)) {
             setProducts(json.data);
@@ -145,8 +147,12 @@ export const AdminSettings: React.FC = () => {
       );
 
       if (res?.success) {
+        await refreshSettings();
+        if (activeTab === "media") {
+          navigate("/");
+          return;
+        }
         setSettingsSuccess(t("admin.settings.settingsUpdated"));
-        refreshSettings();
       }
     } catch (err: any) {
       setSettingsError(err instanceof ApiError ? err.message : t("admin.settings.settingsUpdateFailed"));
@@ -194,7 +200,11 @@ export const AdminSettings: React.FC = () => {
         }
       }
     } catch (err: any) {
-      setMediaUploadError(err instanceof ApiError ? err.message : t("admin.settings.uploadFailed"));
+      if (err instanceof ApiError && err.status === 413) {
+        setMediaUploadError(t("admin.settings.uploadTooLarge"));
+      } else {
+        setMediaUploadError(err instanceof ApiError ? err.message : t("admin.settings.uploadFailed"));
+      }
     } finally {
       if (target === "video") {
         setUploadingVideo(false);
@@ -222,7 +232,9 @@ export const AdminSettings: React.FC = () => {
         setSettingsSuccess(t("admin.settings.settingsUpdated"));
         await refreshSettings();
         if (updates.heroProductId) {
-          const prodRes = await fetch("/api/products").then((r) => r.json()).catch(() => null);
+          const prodRes = await api
+            .get<{ success?: boolean; data?: Product[] }>("/api/products")
+            .catch(() => null);
           if (prodRes?.success && Array.isArray(prodRes.data)) {
             setProducts(prodRes.data);
           }
@@ -753,8 +765,8 @@ export const AdminSettings: React.FC = () => {
                           formData.heroVideoUrl ? (
                             <video
                               key={formData.heroVideoUrl}
-                              src={formData.heroVideoUrl}
-                              poster={heroProd?.images[0] || formData.heroImageUrl || "/showroom.jpg"}
+                              src={resolveMediaUrl(formData.heroVideoUrl)}
+                              poster={resolveMediaUrl(heroProd?.images?.[0] || formData.heroImageUrl || "/showroom.jpg")}
                               controls
                               autoPlay
                               muted
@@ -771,7 +783,7 @@ export const AdminSettings: React.FC = () => {
                         ) : (
                           <>
                             <img
-                              src={resolved.vedetteImageUrl}
+                              src={resolveMediaUrl(resolved.vedetteImageUrl)}
                               alt={heroProd?.title || formData.storeName}
                               className="w-full h-full object-cover"
                             />
@@ -864,7 +876,7 @@ export const AdminSettings: React.FC = () => {
                   <div className="aspect-video rounded-lg overflow-hidden border border-gray-200 bg-black">
                     <video
                       key={`admin-video-${formData.heroVideoUrl}`}
-                      src={formData.heroVideoUrl}
+                      src={resolveMediaUrl(formData.heroVideoUrl)}
                       controls
                       muted
                       playsInline
@@ -929,7 +941,7 @@ export const AdminSettings: React.FC = () => {
                 <div className="aspect-video rounded-lg overflow-hidden border border-gray-200 bg-white flex items-center justify-center">
                   {formData.heroImageUrl ? (
                     <img
-                      src={formData.heroImageUrl}
+                      src={resolveMediaUrl(formData.heroImageUrl)}
                       alt={formData.storeName}
                       className="w-full h-full object-cover"
                     />

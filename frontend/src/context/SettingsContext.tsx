@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { api } from "../api";
 import { StoreSettings } from "../types";
 import { formatPrice as formatPriceUtil } from "../utils/currency";
 import { useLanguage } from "./LanguageContext";
@@ -48,8 +49,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       setLoading(true);
       setError(null);
-      const res = await fetch("/api/settings");
-      const json = await res.json();
+      const json = await api.get<{ success?: boolean; data?: StoreSettings }>("/api/settings");
       if (json.success && json.data) {
         setSettings({
           ...DEFAULT_STORE_SETTINGS,

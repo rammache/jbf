@@ -1003,6 +1003,7 @@ export interface Translations {
       imagePreviewEmpty: string;
       uploadingMedia: string;
       uploadFailed: string;
+      uploadTooLarge: string;
       saveMediaSettings: string;
       liveBadgeVideo: string;
       liveBadgeImage: string;
@@ -2006,6 +2007,7 @@ export const translations: Record<SupportedLanguage, Translations> = {
         imagePreviewEmpty: "Utilise automatiquement l'image du produit vedette sélectionné.",
         uploadingMedia: "Téléversement en cours...",
         uploadFailed: "Échec du téléversement du média.",
+        uploadTooLarge: "Le fichier est trop volumineux pour le serveur (max 4,5 Mo sans Cloudinary). Utilisez une vidéo plus légère ou une URL externe.",
         saveMediaSettings: "Enregistrer la vitrine",
         liveBadgeVideo: "Vidéo active en front",
         liveBadgeImage: "Image vedette active en front",
@@ -3007,6 +3009,7 @@ export const translations: Record<SupportedLanguage, Translations> = {
         imagePreviewEmpty: "يستخدم تلقائياً صورة المنتج المميز المحدد.",
         uploadingMedia: "جارٍ الرفع...",
         uploadFailed: "فشل رفع الملف.",
+        uploadTooLarge: "حجم الملف كبير جداً على الخادم (الحد الأقصى 4.5 ميغابايت بدون Cloudinary). استخدم فيديو أصغر أو رابطاً خارجياً.",
         saveMediaSettings: "حفظ إعدادات الواجهة",
         liveBadgeVideo: "الفيديو مفعّل في الواجهة",
         liveBadgeImage: "صورة المنتج المميز مفعّلة",

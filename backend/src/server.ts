@@ -9,7 +9,7 @@ import { getJwtSecret } from "./utils/jwt.js";
 import { securityHeaders, getCorsOptions, requestLogger } from "./middleware/security.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { getHealthCheck, getPing, setupGracefulShutdown } from "./controllers/healthController.js";
-import { getUploadsDir } from "./middleware/upload.js";
+import { getUploadsDir, serveUploadedAssetFallback } from "./middleware/upload.js";
 
 dotenv.config();
 
@@ -47,8 +47,9 @@ app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use(cookieParser() as any);
 
-// Serve uploaded assets statically
+// Serve uploaded assets statically from disk, with PostgreSQL fallback for serverless deployments
 app.use("/uploads", express.static(uploadsDir));
+app.get("/uploads/:filename", (req, res, next) => serveUploadedAssetFallback(req, res, next));
 
 // API Health Check & Lightweight Ping (root and /api mounted)
 app.get("/health", getHealthCheck);

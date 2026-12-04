@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Truck, ShieldCheck, RefreshCw, Cpu, Award, FolderTree, Tag, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { Product } from "../types";
+import { api, resolveMediaUrl } from "../api";
 import { ProductCard } from "../components/ProductCard";
 import { useCategories } from "../context/CategoryContext";
 import { useSettings } from "../context/SettingsContext";
@@ -38,9 +39,8 @@ export const Home: React.FC = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch("/api/products");
-        const json = await res.json();
-        if (json.success) {
+        const json = await api.get<{ success?: boolean; data?: Product[] }>("/api/products");
+        if (json.success && Array.isArray(json.data)) {
           setProducts(json.data);
         }
       } catch (err) {
@@ -164,8 +164,8 @@ export const Home: React.FC = () => {
               <div className="relative aspect-video sm:aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border border-gray-800 bg-[#1e1f29]">
                 <video
                   key={heroVideoUrl}
-                  src={heroVideoUrl}
-                  poster={heroProduct?.images[0] || heroImageUrl || "/showroom.jpg"}
+                  src={resolveMediaUrl(heroVideoUrl)}
+                  poster={resolveMediaUrl(heroProduct?.images?.[0] || heroImageUrl || "/showroom.jpg")}
                   autoPlay
                   muted={videoMuted}
                   loop

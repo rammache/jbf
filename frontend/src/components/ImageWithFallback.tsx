@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { resolveMediaUrl } from "../api/client";
 
 interface ImageWithFallbackProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   fallbackSrc?: string;
@@ -13,12 +14,13 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
   className,
   ...props
 }) => {
-  const [imgSrc, setImgSrc] = useState<string>(src || fallbackSrc);
+  const resolvedSrc = resolveMediaUrl(src) || fallbackSrc;
+  const [imgSrc, setImgSrc] = useState<string>(resolvedSrc);
   const [hasError, setHasError] = useState(false);
 
   // Sync if src prop changes
   React.useEffect(() => {
-    setImgSrc(src || fallbackSrc);
+    setImgSrc(resolveMediaUrl(src) || fallbackSrc);
     setHasError(false);
   }, [src, fallbackSrc]);
 

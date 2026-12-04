@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { resolveHeroDisplay } from "../utils/heroDisplay.js";
+import { resolveMediaUrl } from "../api/client.js";
 import { Product } from "../types/index.js";
 
 function makeProduct(overrides: Partial<Product>): Product {
@@ -113,5 +114,13 @@ describe("Hero Display (Vedette Product & Video vs Image Vedette)", () => {
 
     assert.equal(res.showVideo, false);
     assert.equal(res.vedetteImageUrl, "/uploads/fallback.jpg");
+  });
+
+  it("resolveMediaUrl preserves /uploads/ and external URLs cleanly", () => {
+    assert.equal(resolveMediaUrl("/uploads/video.mp4"), "/uploads/video.mp4");
+    assert.equal(resolveMediaUrl("/hero-video.mp4"), "/hero-video.mp4");
+    assert.equal(resolveMediaUrl("https://cdn.example.com/v.mp4"), "https://cdn.example.com/v.mp4");
+    assert.equal(resolveMediaUrl(""), "");
+    assert.equal(resolveMediaUrl(null), "");
   });
 });

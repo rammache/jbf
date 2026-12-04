@@ -51,6 +51,23 @@ export function setForbiddenHandler(handler: ApiErrorHandler | null): void {
   onForbiddenHandler = handler;
 }
 
+export function getApiBaseUrl(): string {
+  const raw =
+    (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_BASE_URL) || "";
+  return typeof raw === "string" ? raw.trim().replace(/\/+$/, "") : "";
+}
+
+export function resolveMediaUrl(url?: string | null): string {
+  if (!url) return "";
+  const trimmed = url.trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("/uploads/")) {
+    const baseUrl = getApiBaseUrl();
+    return baseUrl ? `${baseUrl}${trimmed}` : trimmed;
+  }
+  return trimmed;
+}
+
 export async function apiFetch<T = unknown>(
   endpoint: string,
   options: ApiFetchOptions = {}
@@ -87,7 +104,7 @@ export async function apiFetch<T = unknown>(
     body = JSON.stringify(body);
   }
 
-  const baseUrl = (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_BASE_URL) || "";
+  const baseUrl = getApiBaseUrl();
   const requestUrl = endpoint.startsWith("http://") || endpoint.startsWith("https://")
     ? endpoint
     : `${baseUrl}${endpoint}`;
