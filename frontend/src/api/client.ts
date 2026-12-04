@@ -185,6 +185,21 @@ export const api = {
         : {})
     }),
 
+  patch: <T = unknown>(
+    endpoint: string,
+    data?: unknown,
+    options?: ApiFetchOptions
+  ) =>
+    apiFetch<T>(endpoint, {
+      ...options,
+      method: "PATCH",
+      ...(data !== undefined
+        ? typeof data === "object" && !(data instanceof FormData)
+          ? { json: data }
+          : { body: data as BodyInit }
+        : {})
+    }),
+
   delete: <T = unknown>(endpoint: string, options?: ApiFetchOptions) =>
     apiFetch<T>(endpoint, { ...options, method: "DELETE" })
 };

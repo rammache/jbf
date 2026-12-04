@@ -153,6 +153,10 @@ export interface StoreSettings {
   twitter?: string | null;
   workingHours: string;
   aboutText?: string | null;
+  heroVideoUrl?: string | null;
+  heroVideoEnabled?: boolean;
+  heroImageUrl?: string | null;
+  heroProductId?: number | null;
   createdAt?: string;
   updatedAt?: string;
 }

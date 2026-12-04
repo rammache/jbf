@@ -19,7 +19,17 @@ export const updateStoreSettingsSchema = z.object({
   tiktok: z.string().nullable().optional(),
   twitter: z.string().nullable().optional(),
   workingHours: z.string().max(100).default("Mon - Sat: 9:00 AM - 8:00 PM"),
-  aboutText: z.string().nullable().optional()
+  aboutText: z.string().nullable().optional(),
+  heroVideoUrl: z.string().max(500).nullable().optional(),
+  heroVideoEnabled: z.boolean().optional(),
+  heroImageUrl: z.string().max(500).nullable().optional(),
+  heroProductId: z.number().int().positive().nullable().optional()
+});
+
+export const updateHeroDisplaySchema = z.object({
+  heroVideoEnabled: z.boolean().optional(),
+  heroProductId: z.number().int().positive().nullable().optional()
 });
 
 export type UpdateStoreSettingsInput = z.infer<typeof updateStoreSettingsSchema>;
+export type UpdateHeroDisplayInput = z.infer<typeof updateHeroDisplaySchema>;

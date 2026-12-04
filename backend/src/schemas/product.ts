@@ -70,6 +70,7 @@ export const updateProductSchema = z
     images: z.array(z.string().trim()).optional(),
     isActive: z.boolean().optional(),
     isFeatured: z.boolean().optional(),
+    setAsHero: z.boolean().optional(),
     isArchived: z.boolean().optional()
   })
   .refine(

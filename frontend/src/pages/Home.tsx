@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Truck, ShieldCheck, RefreshCw, Cpu, Award, FolderTree, Tag, Sparkles } from "lucide-react";
+import { ArrowRight, Truck, ShieldCheck, RefreshCw, Cpu, Award, FolderTree, Tag, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { Product } from "../types";
 import { ProductCard } from "../components/ProductCard";
 import { useCategories } from "../context/CategoryContext";
@@ -8,6 +8,7 @@ import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext";
 import { ImageWithFallback } from "../components/ImageWithFallback";
 import { SEO } from "../components/SEO";
+import { resolveHeroDisplay } from "../utils/heroDisplay";
 
 export const Home: React.FC = () => {
   const { categories, loading: categoriesLoading } = useCategories();
@@ -16,6 +17,7 @@ export const Home: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [loading, setLoading] = useState(true);
+  const [videoMuted, setVideoMuted] = useState(true);
 
   const getConditionLabel = (cond?: string) => {
     if (!cond) return "";
@@ -72,8 +74,14 @@ export const Home: React.FC = () => {
     .sort((a, b) => b.rating - a.rating)
     .slice(0, 4);
 
-  // Dynamic hero product: prioritizes admin-featured product
-  const heroProduct = products.find((p) => p.isFeatured || p.featured) || products[0];
+  // Dynamic hero product & front-of-website media (video vs image vedette)
+  const {
+    heroProduct,
+    showVideo: showHeroVideo,
+    videoUrl: heroVideoUrl,
+    vedetteImageUrl,
+    fallbackImageUrl: heroImageUrl
+  } = resolveHeroDisplay(products, settings);
 
   return (
     <div className="space-y-16 pb-16">
@@ -152,15 +160,33 @@ export const Home: React.FC = () => {
           )}
 
           <div className="relative">
-            {loading ? (
+            {showHeroVideo ? (
+              <div className="relative aspect-video sm:aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border border-gray-800 bg-[#1e1f29]">
+                <video
+                  key={heroVideoUrl}
+                  src={heroVideoUrl}
+                  poster={heroProduct?.images[0] || heroImageUrl || "/showroom.jpg"}
+                  autoPlay
+                  muted={videoMuted}
+                  loop
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => setVideoMuted((prev) => !prev)}
+                  className="absolute bottom-4 right-4 rtl:right-auto rtl:left-4 z-10 inline-flex items-center justify-center rounded-full bg-black/65 p-2.5 text-white backdrop-blur-sm border border-white/15 hover:bg-black/85 transition"
+                  aria-label={videoMuted ? "Unmute video" : "Mute video"}
+                >
+                  {videoMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                </button>
+              </div>
+            ) : loading ? (
               <div className="aspect-video sm:aspect-[4/3] rounded-2xl bg-gray-800 animate-pulse border border-gray-800" />
             ) : heroProduct ? (
               <div className="relative aspect-video sm:aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border border-gray-800 bg-[#1e1f29]">
                 <ImageWithFallback
-                  src={
-                    heroProduct.images[0] ||
-                    "/phone-placeholder.svg"
-                  }
+                  src={vedetteImageUrl}
                   alt={heroProduct.title}
                   className="w-full h-full object-cover"
                 />
@@ -168,7 +194,7 @@ export const Home: React.FC = () => {
                   <div>
                     <span className="text-xs font-bold text-[#0077fe] uppercase tracking-wider">
                       {heroProduct.compare && heroProduct.compare > heroProduct.price
-                      ? t("hero.specialOffer")
+                        ? t("hero.specialOffer")
                         : t("hero.verifiedStock")}
                     </span>
                     <p className="text-xl font-bold text-white">
@@ -185,7 +211,7 @@ export const Home: React.FC = () => {
             ) : (
               <div className="relative aspect-video sm:aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border border-gray-800 bg-[#1e1f29]">
                 <ImageWithFallback
-                  src="/showroom.jpg"
+                  src={vedetteImageUrl}
                   alt="Jabour Phone verified devices"
                   className="w-full h-full object-cover object-[center_35%]"
                 />

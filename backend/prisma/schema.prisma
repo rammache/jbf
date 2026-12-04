@@ -175,6 +175,10 @@ model StoreSettings {
   twitter               String?
   workingHours          String   @default("Lun - Sam: 09:00 - 20:00")
   aboutText             String?
+  heroVideoUrl          String?  @default("/hero-video.mp4")
+  heroVideoEnabled      Boolean  @default(false)
+  heroImageUrl          String?
+  heroProductId         Int?
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
 }

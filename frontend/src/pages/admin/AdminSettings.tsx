@@ -15,25 +15,37 @@ import {
   KeyRound,
   Mail,
   User,
-  X
+  X,
+  Video,
+  Image as ImageIcon,
+  UploadCloud,
+  RotateCcw,
+  Star,
+  Sparkles
 } from "lucide-react";
 import { api, ApiError } from "../../api";
 import { useAuth } from "../../context/AuthContext";
 import { useSettings } from "../../context/SettingsContext";
 import { useLanguage } from "../../context/LanguageContext";
-import { AdminUser, StoreSettings } from "../../types";
+import { AdminUser, Product, StoreSettings } from "../../types";
+import { resolveHeroDisplay } from "../../utils/heroDisplay";
 
-type SettingsTab = "profile" | "commerce" | "social" | "admins" | "security";
+type SettingsTab = "profile" | "media" | "commerce" | "social" | "admins" | "security";
 
 export const AdminSettings: React.FC = () => {
   const { admin } = useAuth();
-  const { settings, refreshSettings } = useSettings();
+  const { settings, refreshSettings, formatPrice } = useSettings();
   const { t, currencySymbol } = useLanguage();
 
   const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
   const [savingSettings, setSavingSettings] = useState(false);
+  const [togglingMediaMode, setTogglingMediaMode] = useState(false);
   const [settingsSuccess, setSettingsSuccess] = useState("");
   const [settingsError, setSettingsError] = useState("");
+  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [uploadingHeroImage, setUploadingHeroImage] = useState(false);
+  const [mediaUploadError, setMediaUploadError] = useState("");
+  const [products, setProducts] = useState<Product[]>([]);
 
   // Store Settings Form State
   const [formData, setFormData] = useState<StoreSettings>(settings);
@@ -83,6 +95,16 @@ export const AdminSettings: React.FC = () => {
     if (activeTab === "admins") {
       fetchAdminUsers();
     }
+    if (activeTab === "media") {
+      fetch("/api/products")
+        .then((res) => res.json())
+        .then((json) => {
+          if (json?.success && Array.isArray(json.data)) {
+            setProducts(json.data);
+          }
+        })
+        .catch(() => {});
+    }
   }, [activeTab]);
 
   const handleSaveStoreSettings = async (e: React.FormEvent) => {
@@ -110,7 +132,11 @@ export const AdminSettings: React.FC = () => {
         tiktok: formData.tiktok || null,
         twitter: formData.twitter || null,
         workingHours: formData.workingHours || "Mon - Sat: 9:00 AM - 8:00 PM",
-        aboutText: formData.aboutText || null
+        aboutText: formData.aboutText || null,
+        heroVideoUrl: formData.heroVideoUrl?.trim() || null,
+        heroVideoEnabled: Boolean(formData.heroVideoEnabled),
+        heroImageUrl: formData.heroImageUrl?.trim() || null,
+        heroProductId: formData.heroProductId ?? null
       };
 
       const res = await api.put<{ success: boolean; message: string; data: StoreSettings }>(
@@ -126,6 +152,86 @@ export const AdminSettings: React.FC = () => {
       setSettingsError(err instanceof ApiError ? err.message : t("admin.settings.settingsUpdateFailed"));
     } finally {
       setSavingSettings(false);
+    }
+  };
+
+  const handleMediaUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    target: "video" | "image"
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setMediaUploadError("");
+    setSettingsSuccess("");
+    if (target === "video") {
+      setUploadingVideo(true);
+    } else {
+      setUploadingHeroImage(true);
+    }
+
+    try {
+      const uploadFormData = new FormData();
+      uploadFormData.append("media", file);
+
+      const res = await api.post<{ success: boolean; url: string; mediaType: string }>(
+        "/api/admin/upload-media",
+        uploadFormData
+      );
+
+      if (res?.success && res.url) {
+        if (target === "video") {
+          setFormData((prev) => ({
+            ...prev,
+            heroVideoUrl: res.url,
+            heroVideoEnabled: true
+          }));
+        } else {
+          setFormData((prev) => ({
+            ...prev,
+            heroImageUrl: res.url
+          }));
+        }
+      }
+    } catch (err: any) {
+      setMediaUploadError(err instanceof ApiError ? err.message : t("admin.settings.uploadFailed"));
+    } finally {
+      if (target === "video") {
+        setUploadingVideo(false);
+      } else {
+        setUploadingHeroImage(false);
+      }
+      e.target.value = "";
+    }
+  };
+
+  const handleQuickHeroDisplayChange = async (updates: {
+    heroVideoEnabled?: boolean;
+    heroProductId?: number | null;
+  }) => {
+    setSettingsSuccess("");
+    setSettingsError("");
+    setFormData((prev) => ({ ...prev, ...updates }));
+    setTogglingMediaMode(true);
+    try {
+      const res = await api.patch<{ success: boolean; data: StoreSettings }>(
+        "/api/admin/settings/hero-display",
+        updates
+      );
+      if (res?.success) {
+        setSettingsSuccess(t("admin.settings.settingsUpdated"));
+        await refreshSettings();
+        if (updates.heroProductId) {
+          const prodRes = await fetch("/api/products").then((r) => r.json()).catch(() => null);
+          if (prodRes?.success && Array.isArray(prodRes.data)) {
+            setProducts(prodRes.data);
+          }
+        }
+      }
+    } catch (err: any) {
+      setSettingsError(err instanceof ApiError ? err.message : t("admin.settings.settingsUpdateFailed"));
+    } finally {
+      setTogglingMediaMode(false);
     }
   };
 
@@ -266,6 +372,18 @@ export const AdminSettings: React.FC = () => {
         >
           <Store className="w-4 h-4" />
           {t("admin.settings.tabProfile")}
+        </button>
+
+        <button
+          onClick={() => setActiveTab("media")}
+          className={`flex items-center gap-2 px-3 sm:px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap ${
+            activeTab === "media"
+              ? "border-[#0077fe] text-[#0077fe]"
+              : "border-transparent text-gray-500 hover:text-[#15161d]"
+          }`}
+        >
+          <Video className="w-4 h-4" />
+          {t("admin.settings.tabMedia")}
         </button>
 
         <button
@@ -447,7 +565,398 @@ export const AdminSettings: React.FC = () => {
         </form>
       )}
 
-      {/* Tab 2: Commerce & Shipping */}
+      {/* Tab 2: Hero Media & Video */}
+      {activeTab === "media" && (
+        <form onSubmit={handleSaveStoreSettings} className="space-y-6">
+          <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-black uppercase text-[#15161d]">
+                  {t("admin.settings.mediaHeading")}
+                </h2>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  {t("admin.settings.mediaDesc")}
+                </p>
+              </div>
+              <span
+                className={`inline-flex items-center gap-1.5 self-start rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${
+                  formData.heroVideoEnabled && formData.heroVideoUrl
+                    ? "bg-blue-50 text-[#0077fe] border border-blue-200"
+                    : "bg-gray-100 text-gray-700 border border-gray-200"
+                }`}
+              >
+                {formData.heroVideoEnabled && formData.heroVideoUrl ? (
+                  <>
+                    <Video className="w-3.5 h-3.5" />
+                    {t("admin.settings.liveBadgeVideo")}
+                  </>
+                ) : (
+                  <>
+                    <ImageIcon className="w-3.5 h-3.5" />
+                    {t("admin.settings.liveBadgeImage")}
+                  </>
+                )}
+              </span>
+            </div>
+
+            {settingsSuccess && (
+              <div className="rounded-lg bg-green-50 p-3 text-xs font-semibold text-green-800 border border-green-200 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-green-600" />
+                {settingsSuccess}
+              </div>
+            )}
+            {(settingsError || mediaUploadError) && (
+              <div className="rounded-lg bg-red-50 p-3 text-xs font-semibold text-red-800 border border-red-200 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-red-600" />
+                {mediaUploadError || settingsError}
+              </div>
+            )}
+
+            {/* Display mode selector: Video vs Image Vedette */}
+            <div className="space-y-2">
+              <label className="block text-[11px] font-bold uppercase text-gray-700">
+                {t("admin.settings.displayModeLabel")}
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  disabled={togglingMediaMode}
+                  onClick={() => handleQuickHeroDisplayChange({ heroVideoEnabled: false })}
+                  className={`flex items-start justify-between gap-3 rounded-xl border p-4 text-left rtl:text-right transition ${
+                    !formData.heroVideoEnabled
+                      ? "border-[#0077fe] bg-blue-50/50 ring-1 ring-[#0077fe]"
+                      : "border-gray-200 hover:border-gray-300 bg-white"
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className={`mt-0.5 rounded-lg p-2 ${!formData.heroVideoEnabled ? "bg-[#0077fe] text-white" : "bg-gray-100 text-gray-500"}`}>
+                      <ImageIcon className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-[#15161d]">{t("admin.settings.modeImageTitle")}</p>
+                      <p className="text-[11px] text-gray-500 mt-0.5">{t("admin.settings.modeImageDesc")}</p>
+                    </div>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                    !formData.heroVideoEnabled
+                      ? "bg-[#0077fe] text-white"
+                      : "bg-gray-100 text-gray-500"
+                  }`}>
+                    {!formData.heroVideoEnabled ? t("admin.settings.activeState") : t("admin.settings.inactiveState")}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={togglingMediaMode}
+                  onClick={() => handleQuickHeroDisplayChange({ heroVideoEnabled: true })}
+                  className={`flex items-start justify-between gap-3 rounded-xl border p-4 text-left rtl:text-right transition ${
+                    formData.heroVideoEnabled
+                      ? "border-[#0077fe] bg-blue-50/50 ring-1 ring-[#0077fe]"
+                      : "border-gray-200 hover:border-gray-300 bg-white"
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className={`mt-0.5 rounded-lg p-2 ${formData.heroVideoEnabled ? "bg-[#0077fe] text-white" : "bg-gray-100 text-gray-500"}`}>
+                      <Video className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-[#15161d]">{t("admin.settings.modeVideoTitle")}</p>
+                      <p className="text-[11px] text-gray-500 mt-0.5">{t("admin.settings.modeVideoDesc")}</p>
+                    </div>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                    formData.heroVideoEnabled
+                      ? "bg-[#0077fe] text-white"
+                      : "bg-gray-100 text-gray-500"
+                  }`}>
+                    {formData.heroVideoEnabled ? t("admin.settings.activeState") : t("admin.settings.inactiveState")}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Active Vedette Product Selector */}
+            {(() => {
+              const resolved = resolveHeroDisplay(products, formData);
+              const heroProd = resolved.heroProduct;
+              return (
+                <>
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-4 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-600">
+                          <Star className="h-5 w-5 fill-amber-400" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-black uppercase text-[#15161d]">
+                            {t("admin.settings.vedetteProductLabel")}
+                          </p>
+                          <p className="text-[11px] text-gray-600">
+                            {t("admin.settings.vedetteProductHint")}
+                          </p>
+                        </div>
+                      </div>
+                      <select
+                        value={formData.heroProductId ?? heroProd?.id ?? ""}
+                        disabled={togglingMediaMode || products.length === 0}
+                        onChange={(e) => {
+                          const val = e.target.value ? Number(e.target.value) : null;
+                          handleQuickHeroDisplayChange({ heroProductId: val });
+                        }}
+                        className="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-[#15161d] focus:border-[#0077fe] focus:outline-none sm:max-w-xs"
+                      >
+                        {products.length === 0 ? (
+                          <option value="">{t("admin.settings.noVedetteProduct")}</option>
+                        ) : (
+                          products.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {(p.isFeatured || p.featured ? "★ " : "") + p.title}
+                            </option>
+                          ))
+                        )}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Live Front-of-Website Visualizer */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="block text-[11px] font-bold uppercase text-gray-700">
+                        {t("admin.settings.videoPreviewTitle")}
+                      </label>
+                    </div>
+                    <div className="rounded-2xl bg-[#15161d] p-5 sm:p-6 text-white border border-gray-800 grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+                      <div className="space-y-3">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-950/70 border border-[#0077fe]/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0077fe]">
+                          <Sparkles className="w-3 h-3" />
+                          {heroProd ? t("hero.featuredArrival") : (formData.storeName || "Jabour Phone")}
+                        </span>
+                        <p className="text-lg sm:text-xl font-black tracking-tight leading-snug">
+                          {heroProd?.title || t("hero.title")}
+                        </p>
+                        <p className="text-xs text-gray-400 line-clamp-2">
+                          {heroProd?.spec || heroProd?.description || formData.aboutText || t("hero.subtitle")}
+                        </p>
+                        <div className="flex gap-2 pt-1">
+                          <span className="px-3 py-1.5 bg-[#0077fe] rounded text-[10px] font-bold uppercase tracking-wider">
+                            {t("hero.viewDetails")}
+                          </span>
+                          <span className="px-3 py-1.5 border border-gray-600 rounded text-[10px] font-bold uppercase tracking-wider text-gray-200">
+                            {t("hero.shopAll")}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="relative aspect-video sm:aspect-[4/3] rounded-xl overflow-hidden border border-gray-800 bg-[#1e1f29] flex items-center justify-center">
+                        {formData.heroVideoEnabled ? (
+                          formData.heroVideoUrl ? (
+                            <video
+                              key={formData.heroVideoUrl}
+                              src={formData.heroVideoUrl}
+                              poster={heroProd?.images[0] || formData.heroImageUrl || "/showroom.jpg"}
+                              controls
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="text-center p-4 text-xs text-gray-400">
+                              <Video className="w-8 h-8 mx-auto mb-2 text-gray-500" />
+                              {t("admin.settings.noVideoSelected")}
+                            </div>
+                          )
+                        ) : (
+                          <>
+                            <img
+                              src={resolved.vedetteImageUrl}
+                              alt={heroProd?.title || formData.storeName}
+                              className="w-full h-full object-cover"
+                            />
+                            {heroProd && (
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-4 pointer-events-none">
+                                <div>
+                                  <span className="text-[10px] font-bold text-[#0077fe] uppercase tracking-wider">
+                                    {t("hero.verifiedStock")}
+                                  </span>
+                                  <p className="text-sm font-bold text-white">
+                                    {formatPrice(heroProd.price)}
+                                  </p>
+                                </div>
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
+
+            {/* Video Upload & URL + Replacement Image */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+              {/* Video Controls */}
+              <div className="rounded-xl border border-gray-200 p-4 space-y-4 bg-gray-50/50">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-black uppercase text-[#15161d] flex items-center gap-2">
+                    <Video className="w-4 h-4 text-[#0077fe]" />
+                    {t("admin.settings.videoSectionTitle")}
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setFormData({ ...formData, heroVideoUrl: "/hero-video.mp4" })}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0077fe] hover:underline"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      {t("admin.settings.useDefaultVideo")}
+                    </button>
+                    {formData.heroVideoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, heroVideoUrl: "", heroVideoEnabled: false })}
+                        className="text-[11px] font-bold text-red-600 hover:underline"
+                      >
+                        {t("admin.settings.clearMedia")}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-gray-700 mb-1">
+                    {t("admin.settings.videoUrlLabel")}
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.heroVideoUrl || ""}
+                    onChange={(e) => setFormData({ ...formData, heroVideoUrl: e.target.value })}
+                    placeholder={t("admin.settings.videoUrlPlaceholder")}
+                    className="w-full rounded-lg border border-gray-200 bg-white p-2.5 text-xs font-mono focus:border-[#0077fe] focus:outline-none"
+                  />
+                </div>
+
+                <label className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 bg-white px-4 py-3 text-xs font-bold text-gray-700 hover:border-[#0077fe] hover:text-[#0077fe] cursor-pointer transition">
+                  {uploadingVideo ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      {t("admin.settings.uploadingMedia")}
+                    </>
+                  ) : (
+                    <>
+                      <UploadCloud className="w-4 h-4" />
+                      {t("admin.settings.uploadVideoBtn")}
+                    </>
+                  )}
+                  <input
+                    type="file"
+                    accept="video/mp4,video/webm,video/quicktime,video/ogg,video/x-m4v"
+                    disabled={uploadingVideo}
+                    onChange={(e) => handleMediaUpload(e, "video")}
+                    className="hidden"
+                  />
+                </label>
+
+                {formData.heroVideoUrl && (
+                  <div className="aspect-video rounded-lg overflow-hidden border border-gray-200 bg-black">
+                    <video
+                      key={`admin-video-${formData.heroVideoUrl}`}
+                      src={formData.heroVideoUrl}
+                      controls
+                      muted
+                      playsInline
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Hero Image Replacement Controls */}
+              <div className="rounded-xl border border-gray-200 p-4 space-y-4 bg-gray-50/50">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-black uppercase text-[#15161d] flex items-center gap-2">
+                    <ImageIcon className="w-4 h-4 text-[#0077fe]" />
+                    {t("admin.settings.imageSectionTitle")}
+                  </h3>
+                  {formData.heroImageUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setFormData({ ...formData, heroImageUrl: "" })}
+                      className="text-[11px] font-bold text-red-600 hover:underline"
+                    >
+                      {t("admin.settings.clearMedia")}
+                    </button>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-gray-700 mb-1">
+                    {t("admin.settings.imageUrlLabel")}
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.heroImageUrl || ""}
+                    onChange={(e) => setFormData({ ...formData, heroImageUrl: e.target.value })}
+                    placeholder={t("admin.settings.imageUrlPlaceholder")}
+                    className="w-full rounded-lg border border-gray-200 bg-white p-2.5 text-xs font-mono focus:border-[#0077fe] focus:outline-none"
+                  />
+                </div>
+
+                <label className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 bg-white px-4 py-3 text-xs font-bold text-gray-700 hover:border-[#0077fe] hover:text-[#0077fe] cursor-pointer transition">
+                  {uploadingHeroImage ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      {t("admin.settings.uploadingMedia")}
+                    </>
+                  ) : (
+                    <>
+                      <UploadCloud className="w-4 h-4" />
+                      {t("admin.settings.uploadImageBtn")}
+                    </>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    disabled={uploadingHeroImage}
+                    onChange={(e) => handleMediaUpload(e, "image")}
+                    className="hidden"
+                  />
+                </label>
+
+                <div className="aspect-video rounded-lg overflow-hidden border border-gray-200 bg-white flex items-center justify-center">
+                  {formData.heroImageUrl ? (
+                    <img
+                      src={formData.heroImageUrl}
+                      alt={formData.storeName}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <p className="text-xs text-gray-400 px-4 text-center">
+                      {t("admin.settings.imagePreviewEmpty")}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-2">
+              <button
+                type="submit"
+                disabled={savingSettings || uploadingVideo || uploadingHeroImage}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#0077fe] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#005fc9] transition disabled:opacity-50"
+              >
+                {savingSettings && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                {t("admin.settings.saveMediaSettings")}
+              </button>
+            </div>
+          </div>
+        </form>
+      )}
+
+      {/* Tab 3: Commerce & Shipping */}
       {activeTab === "commerce" && (
         <form onSubmit={handleSaveStoreSettings} className="space-y-6">
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-4">

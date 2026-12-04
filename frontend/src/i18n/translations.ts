@@ -730,6 +730,16 @@ export interface Translations {
       deleteFailed: string;
       bulkConfirmDelete: string;
       bulkFailed: string;
+      frontShowcaseTitle: string;
+      frontProductLabel: string;
+      noFrontProduct: string;
+      frontBadge: string;
+      setFrontTooltip: string;
+      modeImageVedette: string;
+      modeVideo: string;
+      frontModeUpdatedVideo: string;
+      frontModeUpdatedImage: string;
+      frontProductSet: string;
     };
     orders: {
       title: string;
@@ -904,6 +914,7 @@ export interface Translations {
       title: string;
       subtitle: string;
       tabProfile: string;
+      tabMedia: string;
       tabCommerce: string;
       tabSocial: string;
       tabAdmins: string;
@@ -970,6 +981,39 @@ export interface Translations {
       passwordMustDiffer: string;
       passwordUpdated: string;
       passwordUpdateFailed: string;
+      mediaHeading: string;
+      mediaDesc: string;
+      displayModeLabel: string;
+      modeImageTitle: string;
+      modeImageDesc: string;
+      modeVideoTitle: string;
+      modeVideoDesc: string;
+      videoSectionTitle: string;
+      uploadVideoBtn: string;
+      videoUrlLabel: string;
+      videoUrlPlaceholder: string;
+      useDefaultVideo: string;
+      clearMedia: string;
+      videoPreviewTitle: string;
+      noVideoSelected: string;
+      imageSectionTitle: string;
+      uploadImageBtn: string;
+      imageUrlLabel: string;
+      imageUrlPlaceholder: string;
+      imagePreviewEmpty: string;
+      uploadingMedia: string;
+      uploadFailed: string;
+      saveMediaSettings: string;
+      liveBadgeVideo: string;
+      liveBadgeImage: string;
+      vedetteProductLabel: string;
+      vedetteProductHint: string;
+      selectVedetteProduct: string;
+      noVedetteProduct: string;
+      activateVideoBtn: string;
+      activateImageBtn: string;
+      activeState: string;
+      inactiveState: string;
       roles: {
         SUPER_ADMIN: string;
         ADMIN: string;
@@ -1688,7 +1732,17 @@ export const translations: Record<SupportedLanguage, Translations> = {
         saveFailed: "Échec de l'enregistrement du produit",
         deleteFailed: "Échec de la suppression du produit",
         bulkConfirmDelete: "Voulez-vous vraiment supprimer {count} produit(s) sélectionné(s) ? Les produits liés à des commandes existantes seront archivés.",
-        bulkFailed: "Échec de l'action groupée"
+        bulkFailed: "Échec de l'action groupée",
+        frontShowcaseTitle: "Vitrine en front du site",
+        frontProductLabel: "Produit vedette actif :",
+        noFrontProduct: "Aucun produit vedette — cliquez sur l'étoile d'un produit",
+        frontBadge: "En front",
+        setFrontTooltip: "Afficher en front du site",
+        modeImageVedette: "Image vedette",
+        modeVideo: "Vidéo",
+        frontModeUpdatedVideo: "Vidéo activée en front du site.",
+        frontModeUpdatedImage: "Image vedette activée en front du site.",
+        frontProductSet: "« {title} » est maintenant affiché en front du site."
       },
       orders: {
         title: "Gestion des commandes",
@@ -1863,6 +1917,7 @@ export const translations: Record<SupportedLanguage, Translations> = {
         title: "Paramètres & Sécurité",
         subtitle: "Configurez l'identité de la boutique, les frais de livraison, les contacts et les rôles administrateurs.",
         tabProfile: "Profil boutique",
+        tabMedia: "Vidéo & Image",
         tabCommerce: "Commerce & Livraison",
         tabSocial: "Réseaux sociaux",
         tabAdmins: "Comptes admin",
@@ -1929,6 +1984,39 @@ export const translations: Record<SupportedLanguage, Translations> = {
         passwordMustDiffer: "Le nouveau mot de passe doit être différent de l'actuel.",
         passwordUpdated: "Mot de passe mis à jour avec succès.",
         passwordUpdateFailed: "Échec de la mise à jour du mot de passe.",
+        mediaHeading: "Vitrine d'accueil (Vidéo & Image Vedette)",
+        mediaDesc: "Activez ou désactivez ce qui s'affiche en front du site : la vidéo ou l'image du produit vedette.",
+        displayModeLabel: "Affichage actif en front du site",
+        modeImageTitle: "Image Vedette",
+        modeImageDesc: "Affiche le produit vedette (étoile) et son image en front du site",
+        modeVideoTitle: "Vidéo",
+        modeVideoDesc: "Affiche la vidéo en boucle en front du site",
+        videoSectionTitle: "Vidéo vitrine (Page d'accueil)",
+        uploadVideoBtn: "Importer une vidéo (MP4, WEBM, MOV)",
+        videoUrlLabel: "URL de la vidéo",
+        videoUrlPlaceholder: "/hero-video.mp4 ou https://...",
+        useDefaultVideo: "Vidéo par défaut",
+        clearMedia: "Effacer",
+        videoPreviewTitle: "Visualisation en direct (Front du site)",
+        noVideoSelected: "Aucune vidéo sélectionnée",
+        imageSectionTitle: "Image de secours (si aucun produit vedette)",
+        uploadImageBtn: "Importer une image (JPG, PNG, WEBP)",
+        imageUrlLabel: "URL de l'image de secours",
+        imageUrlPlaceholder: "Optionnel : utilisée si le produit vedette n'a pas d'image",
+        imagePreviewEmpty: "Utilise automatiquement l'image du produit vedette sélectionné.",
+        uploadingMedia: "Téléversement en cours...",
+        uploadFailed: "Échec du téléversement du média.",
+        saveMediaSettings: "Enregistrer la vitrine",
+        liveBadgeVideo: "Vidéo active en front",
+        liveBadgeImage: "Image vedette active en front",
+        vedetteProductLabel: "Produit vedette en front du site",
+        vedetteProductHint: "Lorsqu'un produit est marqué en vedette (étoile), il apparaît en front du site.",
+        selectVedetteProduct: "Choisir le produit vedette",
+        noVedetteProduct: "Aucun produit vedette sélectionné",
+        activateVideoBtn: "Activer la vidéo",
+        activateImageBtn: "Activer l'image vedette",
+        activeState: "Activé",
+        inactiveState: "Désactivé",
         roles: {
           SUPER_ADMIN: "Super Admin",
           ADMIN: "Administrateur",
@@ -2645,7 +2733,17 @@ export const translations: Record<SupportedLanguage, Translations> = {
         saveFailed: "فشل حفظ المنتج",
         deleteFailed: "فشل حذف المنتج",
         bulkConfirmDelete: "هل أنت متأكد من حذف {count} منتج(ات) محدد(ة)؟ المنتجات المرتبطة بطلبات سابقة سيتم أرشفتها بأمان.",
-        bulkFailed: "فشل تنفيذ الإجراء الجماعي"
+        bulkFailed: "فشل تنفيذ الإجراء الجماعي",
+        frontShowcaseTitle: "العرض في واجهة الموقع",
+        frontProductLabel: "المنتج المميز المعروض:",
+        noFrontProduct: "لا يوجد منتج مميز — انقر على النجمة لتحديده",
+        frontBadge: "في الواجهة",
+        setFrontTooltip: "عرض في واجهة الموقع",
+        modeImageVedette: "صورة المميز",
+        modeVideo: "فيديو",
+        frontModeUpdatedVideo: "تم تفعيل الفيديو في واجهة الموقع.",
+        frontModeUpdatedImage: "تم تفعيل صورة المنتج المميز في واجهة الموقع.",
+        frontProductSet: "يظهر الآن «{title}» في واجهة الموقع."
       },
       orders: {
         title: "إدارة الطلبات",
@@ -2820,6 +2918,7 @@ export const translations: Record<SupportedLanguage, Translations> = {
         title: "إعدادات المتجر والأمان",
         subtitle: "إعداد هوية المتجر ورسوم التوصيل ومعلومات الاتصال وصلاحيات المشرفين.",
         tabProfile: "ملف المتجر",
+        tabMedia: "الفيديو والصورة",
         tabCommerce: "التجارة والشحن",
         tabSocial: "التواصل الاجتماعي",
         tabAdmins: "حسابات الإدارة",
@@ -2886,6 +2985,39 @@ export const translations: Record<SupportedLanguage, Translations> = {
         passwordMustDiffer: "يجب أن تختلف كلمة المرور الجديدة عن الحالية.",
         passwordUpdated: "تم تحديث كلمة المرور بنجاح.",
         passwordUpdateFailed: "فشل تحديث كلمة المرور.",
+        mediaHeading: "واجهة الموقع الرئيسية (الفيديو وصورة المنتج المميز)",
+        mediaDesc: "تفعيل أو تعطيل ما يظهر في واجهة الموقع الأمامية: الفيديو أو صورة المنتج المميز (النجمة).",
+        displayModeLabel: "العرض المفعّل في واجهة الموقع",
+        modeImageTitle: "صورة المنتج المميز",
+        modeImageDesc: "يعرض المنتج المميز (النجمة) وصورته في واجهة الموقع",
+        modeVideoTitle: "الفيديو",
+        modeVideoDesc: "يعرض الفيديو بشكل متكرر في واجهة الموقع",
+        videoSectionTitle: "فيديو الواجهة الرئيسية",
+        uploadVideoBtn: "رفع فيديو (MP4, WEBM, MOV)",
+        videoUrlLabel: "رابط الفيديو",
+        videoUrlPlaceholder: "/hero-video.mp4 أو https://...",
+        useDefaultVideo: "الفيديو الافتراضي",
+        clearMedia: "مسح",
+        videoPreviewTitle: "معاينة مباشرة (واجهة الموقع)",
+        noVideoSelected: "لم يتم اختيار أي فيديو",
+        imageSectionTitle: "صورة احتياطية (في حال عدم وجود صورة للمنتج المميز)",
+        uploadImageBtn: "رفع صورة (JPG, PNG, WEBP)",
+        imageUrlLabel: "رابط الصورة الاحتياطية",
+        imageUrlPlaceholder: "اختياري: يُستخدم إذا لم تكن للمنتج المميز صورة",
+        imagePreviewEmpty: "يستخدم تلقائياً صورة المنتج المميز المحدد.",
+        uploadingMedia: "جارٍ الرفع...",
+        uploadFailed: "فشل رفع الملف.",
+        saveMediaSettings: "حفظ إعدادات الواجهة",
+        liveBadgeVideo: "الفيديو مفعّل في الواجهة",
+        liveBadgeImage: "صورة المنتج المميز مفعّلة",
+        vedetteProductLabel: "المنتج المميز في واجهة الموقع",
+        vedetteProductHint: "عند تمييز منتج بالنجمة، يظهر تلقائياً في واجهة الموقع الأمامية.",
+        selectVedetteProduct: "اختيار المنتج المميز",
+        noVedetteProduct: "لم يتم اختيار منتج مميز",
+        activateVideoBtn: "تفعيل الفيديو",
+        activateImageBtn: "تفعيل صورة المميز",
+        activeState: "مفعّل",
+        inactiveState: "معطّل",
         roles: {
           SUPER_ADMIN: "مشرف عام",
           ADMIN: "مشرف",

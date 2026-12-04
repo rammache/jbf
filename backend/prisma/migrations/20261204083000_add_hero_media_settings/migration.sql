@@ -1,0 +1,6 @@
+-- AlterTable
+ALTER TABLE "StoreSettings"
+ADD COLUMN IF NOT EXISTS "heroVideoUrl" TEXT DEFAULT '/hero-video.mp4',
+ADD COLUMN IF NOT EXISTS "heroVideoEnabled" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN IF NOT EXISTS "heroImageUrl" TEXT,
+ADD COLUMN IF NOT EXISTS "heroProductId" INTEGER;

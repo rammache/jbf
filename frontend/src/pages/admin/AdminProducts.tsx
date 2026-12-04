@@ -15,9 +15,11 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Sparkles,
   Star,
   Trash2,
   UploadCloud,
+  Video,
   X
 } from "lucide-react";
 import { api, ApiError } from "../../api";
@@ -91,7 +93,7 @@ const INITIAL_FORM: ProductFormData = {
 
 export const AdminProducts: React.FC = () => {
   const { categories, refreshCategories } = useCategories();
-  const { formatPrice } = useSettings();
+  const { settings, refreshSettings, formatPrice } = useSettings();
   const { t, currencySymbol } = useLanguage();
 
   const conditionLabel = (condition: string) => {
@@ -126,6 +128,7 @@ export const AdminProducts: React.FC = () => {
   // Bulk selection
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [bulkActionLoading, setBulkActionLoading] = useState(false);
+  const [frontDisplayLoading, setFrontDisplayLoading] = useState(false);
 
   // Form Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -264,6 +267,7 @@ export const AdminProducts: React.FC = () => {
       setProducts((prev) =>
         prev.map((p) => (p.id === product.id ? { ...p, isFeatured: nextFeatured, featured: nextFeatured } : p))
       );
+      await refreshSettings();
       setSuccessMessage(
         nextFeatured
           ? t("admin.products.markedFeatured", { title: product.title })
@@ -272,6 +276,49 @@ export const AdminProducts: React.FC = () => {
       setTimeout(() => setSuccessMessage(""), 3000);
     } catch (err: any) {
       setError(err instanceof ApiError ? err.message : t("admin.products.toggleFeaturedFailed"));
+    }
+  };
+
+  // Toggle front-of-website display mode: Video vs Image Vedette
+  const handleToggleFrontDisplay = async (useVideo: boolean) => {
+    setFrontDisplayLoading(true);
+    setError("");
+    try {
+      await api.patch("/api/admin/settings/hero-display", { heroVideoEnabled: useVideo });
+      await refreshSettings();
+      setSuccessMessage(
+        useVideo
+          ? t("admin.products.frontModeUpdatedVideo")
+          : t("admin.products.frontModeUpdatedImage")
+      );
+      setTimeout(() => setSuccessMessage(""), 3000);
+    } catch (err: any) {
+      setError(err instanceof ApiError ? err.message : t("admin.products.toggleStatusFailed"));
+    } finally {
+      setFrontDisplayLoading(false);
+    }
+  };
+
+  // Explicitly promote a starred/active product to the front of the website
+  const handleSetFrontProduct = async (product: Product) => {
+    setFrontDisplayLoading(true);
+    setError("");
+    try {
+      await api.patch("/api/admin/settings/hero-display", { heroProductId: product.id });
+      setProducts((prev) =>
+        prev.map((p) =>
+          p.id === product.id
+            ? { ...p, isFeatured: true, featured: true, isActive: true }
+            : p
+        )
+      );
+      await refreshSettings();
+      setSuccessMessage(t("admin.products.frontProductSet", { title: product.title }));
+      setTimeout(() => setSuccessMessage(""), 3000);
+    } catch (err: any) {
+      setError(err instanceof ApiError ? err.message : t("admin.products.toggleFeaturedFailed"));
+    } finally {
+      setFrontDisplayLoading(false);
     }
   };
 
@@ -480,6 +527,7 @@ export const AdminProducts: React.FC = () => {
       setIsModalOpen(false);
       fetchProducts();
       refreshCategories();
+      refreshSettings();
     } catch (err: any) {
       setFormError(err instanceof ApiError ? err.message : t("admin.products.saveFailed"));
     } finally {
@@ -503,6 +551,7 @@ export const AdminProducts: React.FC = () => {
       setSuccessMessage(res.message);
       setDeleteModalProduct(null);
       fetchProducts();
+      refreshSettings();
     } catch (err: any) {
       setError(err instanceof ApiError ? err.message : t("admin.products.deleteFailed"));
     } finally {
@@ -529,6 +578,7 @@ export const AdminProducts: React.FC = () => {
       setSuccessMessage(res.message);
       setSelectedIds([]);
       fetchProducts();
+      refreshSettings();
     } catch (err: any) {
       setError(err instanceof ApiError ? err.message : t("admin.products.bulkFailed"));
     } finally {
@@ -649,6 +699,82 @@ export const AdminProducts: React.FC = () => {
           <p className="mt-2 text-2xl font-black text-red-600">{kpis.outOfStock}</p>
         </div>
       </div>
+
+      {/* Front-of-Website Showcase Bar (Vedette Product & Video vs Image Vedette) */}
+      {(() => {
+        const featuredList = products.filter((p) => (p.isFeatured ?? p.featured) && p.isActive !== false);
+        const frontProduct =
+          (settings.heroProductId
+            ? featuredList.find((p) => p.id === settings.heroProductId)
+            : undefined) || featuredList[0];
+        const isVideoActive = Boolean(settings.heroVideoEnabled);
+
+        return (
+          <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="h-11 w-11 flex-shrink-0 overflow-hidden rounded-lg border border-amber-200 bg-amber-50 flex items-center justify-center">
+                {frontProduct?.images?.[0] ? (
+                  <img
+                    src={frontProduct.images[0]}
+                    alt={frontProduct.title}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <Star className="h-5 w-5 text-amber-500 fill-amber-400" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-[#0077fe]">
+                    <Sparkles className="h-3 w-3" />
+                    {t("admin.products.frontShowcaseTitle")}
+                  </span>
+                </div>
+                <p className="text-xs font-bold text-[#15161d] truncate">
+                  {frontProduct ? (
+                    <>
+                      <span className="text-gray-500 font-medium">{t("admin.products.frontProductLabel")} </span>
+                      {frontProduct.title}
+                    </>
+                  ) : (
+                    <span className="text-gray-500 font-medium">{t("admin.products.noFrontProduct")}</span>
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={frontDisplayLoading}
+                onClick={() => handleToggleFrontDisplay(false)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition ${
+                  !isVideoActive
+                    ? "border-[#0077fe] bg-[#0077fe] text-white shadow-sm"
+                    : "border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100"
+                }`}
+              >
+                <ImageIcon className="h-3.5 w-3.5" />
+                <span>{t("admin.products.modeImageVedette")}</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={frontDisplayLoading}
+                onClick={() => handleToggleFrontDisplay(true)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition ${
+                  isVideoActive
+                    ? "border-[#0077fe] bg-[#0077fe] text-white shadow-sm"
+                    : "border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100"
+                }`}
+              >
+                <Video className="h-3.5 w-3.5" />
+                <span>{t("admin.products.modeVideo")}</span>
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Filters & Search Toolbar */}
       <div className="flex flex-col gap-3 rounded-lg bg-white p-4 shadow-sm border border-gray-200 md:flex-row md:items-center md:justify-between">
@@ -870,6 +996,20 @@ export const AdminProducts: React.FC = () => {
                       >
                         <Star className={`h-4 w-4 ${isFeatured ? "fill-amber-400" : ""}`} />
                       </button>
+                      {isFeatured && settings.heroProductId === product.id && (
+                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                          {t("admin.products.frontBadge")}
+                        </span>
+                      )}
+                      {isFeatured && settings.heroProductId !== product.id && product.isActive && (
+                        <button
+                          type="button"
+                          onClick={() => handleSetFrontProduct(product)}
+                          className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 hover:bg-amber-100"
+                        >
+                          {t("admin.products.setFrontTooltip")}
+                        </button>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-1.5">
@@ -1077,17 +1217,34 @@ export const AdminProducts: React.FC = () => {
                       </td>
 
                       <td className="px-4 py-3 text-center">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleFeatured(product)}
-                          title={isFeatured ? t("admin.products.removeFeatured") : t("admin.products.markFeatured")}
-                          className={`p-1 transition-colors ${isFeatured
-                              ? "text-amber-500 hover:text-amber-600"
-                              : "text-gray-300 hover:text-gray-500"
-                            }`}
-                        >
-                          <Star className={`h-5 w-5 ${isFeatured ? "fill-amber-400" : ""}`} />
-                        </button>
+                        <div className="inline-flex flex-col items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleFeatured(product)}
+                            title={isFeatured ? t("admin.products.removeFeatured") : t("admin.products.markFeatured")}
+                            className={`p-1 transition-colors ${isFeatured
+                                ? "text-amber-500 hover:text-amber-600"
+                                : "text-gray-300 hover:text-gray-500"
+                              }`}
+                          >
+                            <Star className={`h-5 w-5 ${isFeatured ? "fill-amber-400" : ""}`} />
+                          </button>
+                          {isFeatured && settings.heroProductId === product.id && (
+                            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-800">
+                              {t("admin.products.frontBadge")}
+                            </span>
+                          )}
+                          {isFeatured && settings.heroProductId !== product.id && product.isActive && (
+                            <button
+                              type="button"
+                              onClick={() => handleSetFrontProduct(product)}
+                              title={t("admin.products.setFrontTooltip")}
+                              className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold text-amber-700 hover:bg-amber-100"
+                            >
+                              {t("admin.products.setFrontTooltip")}
+                            </button>
+                          )}
+                        </div>
                       </td>
 
                       <td className="px-4 py-3 text-end">

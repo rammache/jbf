@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { ZodError } from "zod";
+import multer from "multer";
 
 /**
  * Standard Application Error
@@ -100,6 +101,29 @@ export function errorHandler(
         field: i.path.join("."),
         message: i.message
       }))
+    });
+    return;
+  }
+
+  // Multer file upload errors
+  if (err instanceof multer.MulterError) {
+    const message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "File is too large. Maximum allowed size exceeded."
+        : err.message;
+    res.status(400).json({
+      success: false,
+      error: message,
+      code: "UPLOAD_ERROR"
+    });
+    return;
+  }
+
+  if (err instanceof Error && (err.message.startsWith("Invalid media type:") || err.message.startsWith("Invalid image type:"))) {
+    res.status(400).json({
+      success: false,
+      error: err.message,
+      code: "INVALID_FILE_TYPE"
     });
     return;
   }

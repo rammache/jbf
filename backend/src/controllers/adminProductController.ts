@@ -13,6 +13,7 @@ import {
 import { toNumber } from "../utils/decimal.js";
 import { createPaginationEnvelope } from "../utils/pagination.js";
 import { persistUploadedFile } from "../middleware/upload.js";
+import { setHeroProductId, clearHeroProductIdIfMatches } from "./settingsController.js";
 
 /**
  * GET /api/admin/products
@@ -254,6 +255,10 @@ export async function adminCreateProduct(req: Request, res: Response): Promise<v
       }
     });
 
+    if (data.isFeatured && data.isActive) {
+      await setHeroProductId(product.id);
+    }
+
     res.status(201).json({
       success: true,
       message: "Product created successfully",
@@ -386,6 +391,19 @@ export async function adminUpdateProduct(req: Request, res: Response): Promise<v
       }
     });
 
+    const becameFeatured = data.isFeatured === true && !currentProduct.isFeatured;
+    const requestedHero = data.setAsHero === true && updated.isFeatured;
+    const removedFromHero =
+      data.isFeatured === false ||
+      data.isActive === false ||
+      data.isArchived === true;
+
+    if (removedFromHero) {
+      await clearHeroProductIdIfMatches(id);
+    } else if ((becameFeatured || requestedHero) && updated.isActive && !updated.isArchived) {
+      await setHeroProductId(updated.id);
+    }
+
     res.json({
       success: true,
       message: "Product updated successfully",
@@ -439,6 +457,8 @@ export async function adminDeleteProduct(req: Request, res: Response): Promise<v
         }
       });
 
+      await clearHeroProductIdIfMatches(id);
+
       res.json({
         success: true,
         archived: true,
@@ -452,6 +472,8 @@ export async function adminDeleteProduct(req: Request, res: Response): Promise<v
     await prisma.product.delete({
       where: { id }
     });
+
+    await clearHeroProductIdIfMatches(id);
 
     res.json({
       success: true,
@@ -573,6 +595,7 @@ export async function adminBulkProductActions(req: Request, res: Response): Prom
         where: { id: { in: ids } },
         data: { isActive: false }
       });
+      await clearHeroProductIdIfMatches(ids);
       res.json({ success: true, message: `${ids.length} product(s) deactivated.` });
       return;
     }
@@ -582,6 +605,7 @@ export async function adminBulkProductActions(req: Request, res: Response): Prom
         where: { id: { in: ids } },
         data: { isArchived: true, isActive: false }
       });
+      await clearHeroProductIdIfMatches(ids);
       res.json({ success: true, message: `${ids.length} product(s) archived.` });
       return;
     }
@@ -612,6 +636,8 @@ export async function adminBulkProductActions(req: Request, res: Response): Prom
           data: { isArchived: true, isActive: false }
         });
       }
+
+      await clearHeroProductIdIfMatches(ids);
 
       res.json({
         success: true,

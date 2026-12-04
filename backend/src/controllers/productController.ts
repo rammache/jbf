@@ -50,6 +50,7 @@ export const getProducts = async (req: Request, res: Response): Promise<void> =>
     let orderBy: Prisma.ProductOrderByWithRelationInput | Prisma.ProductOrderByWithRelationInput[] = [
       { isFeatured: "desc" },
       { featured: "desc" },
+      { updatedAt: "desc" },
       { createdAt: "desc" },
       { id: "asc" }
     ];
@@ -59,7 +60,7 @@ export const getProducts = async (req: Request, res: Response): Promise<void> =>
     else if (sort === "rating-desc") orderBy = [{ rating: "desc" }, { reviews: "desc" }];
     else if (sort === "title-asc") orderBy = { title: "asc" };
     else if (sort === "featured" || sort === "featured-bench") {
-      orderBy = [{ isFeatured: "desc" }, { featured: "desc" }, { createdAt: "desc" }, { id: "asc" }];
+      orderBy = [{ isFeatured: "desc" }, { featured: "desc" }, { updatedAt: "desc" }, { createdAt: "desc" }, { id: "asc" }];
     }
 
     // Optional pagination

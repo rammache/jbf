@@ -1,6 +1,6 @@
 import test, { describe } from "node:test";
 import assert from "node:assert/strict";
-import { updateStoreSettingsSchema } from "../schemas/settings.js";
+import { updateStoreSettingsSchema, updateHeroDisplaySchema } from "../schemas/settings.js";
 import {
   createCouponSchema,
   updateCouponSchema,
@@ -36,6 +36,51 @@ describe("Phase 7 - Newsletter, Settings, And Admin Extras", () => {
 
       const result = updateStoreSettingsSchema.safeParse(validPayload);
       assert.equal(result.success, true);
+    });
+
+    test("validates heroVideoEnabled, heroVideoUrl, and heroImageUrl in StoreSettings", () => {
+      const payloadWithHeroMedia = {
+        storeName: "Jabour Phone",
+        phone: "+212 5 22 12 34 56",
+        whatsapp: "+212 6 61 12 34 56",
+        email: "contact@jabourphone.ma",
+        address: "Casablanca",
+        city: "Casablanca",
+        country: "Morocco",
+        currency: "MAD",
+        currencySymbol: "DH",
+        shippingFee: 35,
+        freeShippingThreshold: 300,
+        heroVideoUrl: "/hero-video.mp4",
+        heroVideoEnabled: true,
+        heroImageUrl: "/uploads/hero-custom.jpg",
+        heroProductId: 12
+      };
+
+      const result = updateStoreSettingsSchema.safeParse(payloadWithHeroMedia);
+      assert.equal(result.success, true);
+      if (result.success) {
+        assert.equal(result.data.heroVideoEnabled, true);
+        assert.equal(result.data.heroVideoUrl, "/hero-video.mp4");
+        assert.equal(result.data.heroImageUrl, "/uploads/hero-custom.jpg");
+        assert.equal(result.data.heroProductId, 12);
+      }
+    });
+
+    test("validates updateHeroDisplaySchema for toggling video vs image vedette and heroProductId", () => {
+      const toggleVideo = updateHeroDisplaySchema.safeParse({ heroVideoEnabled: true });
+      assert.equal(toggleVideo.success, true);
+
+      const toggleImageAndProduct = updateHeroDisplaySchema.safeParse({
+        heroVideoEnabled: false,
+        heroProductId: 5
+      });
+      assert.equal(toggleImageAndProduct.success, true);
+
+      const invalidProductId = updateHeroDisplaySchema.safeParse({
+        heroProductId: -3
+      });
+      assert.equal(invalidProductId.success, false);
     });
 
     test("rejects invalid email and negative fees in StoreSettings", () => {

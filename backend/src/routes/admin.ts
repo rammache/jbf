@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { validateBody } from "../middleware/validate.js";
-import { uploadMiddleware } from "../middleware/upload.js";
+import { uploadMiddleware, mediaUploadMiddleware } from "../middleware/upload.js";
 import { changePasswordSchema } from "../schemas/auth.js";
 import { changePassword } from "../controllers/authController.js";
 import {
@@ -46,7 +46,9 @@ import {
 } from "../controllers/adminDashboardController.js";
 import {
   adminGetStoreSettings,
-  adminUpdateStoreSettings
+  adminUpdateStoreSettings,
+  adminUpdateHeroDisplay,
+  adminUploadHeroMedia
 } from "../controllers/settingsController.js";
 import {
   adminGetNewsletterSubscribers,
@@ -65,7 +67,7 @@ import {
   adminUpdateUser,
   adminDeleteUser
 } from "../controllers/adminUserController.js";
-import { updateStoreSettingsSchema } from "../schemas/settings.js";
+import { updateStoreSettingsSchema, updateHeroDisplaySchema } from "../schemas/settings.js";
 import { createCouponSchema, updateCouponSchema } from "../schemas/coupon.js";
 import { createAdminUserSchema, updateAdminUserSchema } from "../schemas/adminUser.js";
 
@@ -81,6 +83,7 @@ router.get("/reports/profit", adminGetProfitReport);
 router.post("/change-password", validateBody(changePasswordSchema), changePassword);
 router.get("/settings", adminGetStoreSettings);
 router.put("/settings", validateBody(updateStoreSettingsSchema), adminUpdateStoreSettings);
+router.patch("/settings/hero-display", validateBody(updateHeroDisplaySchema), adminUpdateHeroDisplay);
 
 // Newsletter Subscribers
 router.get("/newsletter", adminGetNewsletterSubscribers);
@@ -101,6 +104,8 @@ router.delete("/users/:id", adminDeleteUser);
 
 // Image Uploads (up to 10 images at once)
 router.post("/upload", uploadMiddleware.array("images", 10) as any, adminUploadImages);
+// Hero Media Upload (single image or video up to 50MB)
+router.post("/upload-media", mediaUploadMiddleware.single("media") as any, adminUploadHeroMedia);
 
 // Category management
 router.get("/categories", adminGetCategories);

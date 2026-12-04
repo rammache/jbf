@@ -46,6 +46,14 @@ export const UPLOADS_DIR = getUploadsDir();
     "image/gif"
   ]);
 
+  const ALLOWED_VIDEO_MIME_TYPES = new Set([
+    "video/mp4",
+    "video/webm",
+    "video/quicktime",
+    "video/ogg",
+    "video/x-m4v"
+  ]);
+
   export const uploadMiddleware = multer({
     storage,
     limits: {
@@ -56,6 +64,24 @@ export const UPLOADS_DIR = getUploadsDir();
         cb(null, true);
       } else {
         cb(new Error(`Invalid image type: ${file.mimetype}. Allowed: JPG, PNG, WEBP, GIF.`));
+      }
+    }
+  });
+
+  export const mediaUploadMiddleware = multer({
+    storage,
+    limits: {
+      fileSize: 50 * 1024 * 1024 // 50MB per hero image or video
+    },
+    fileFilter: (_req, file, cb) => {
+      if (ALLOWED_MIME_TYPES.has(file.mimetype) || ALLOWED_VIDEO_MIME_TYPES.has(file.mimetype)) {
+        cb(null, true);
+      } else {
+        cb(
+          new Error(
+            `Invalid media type: ${file.mimetype}. Allowed images: JPG, PNG, WEBP, GIF. Allowed videos: MP4, WEBM, MOV, OGG.`
+          )
+        );
       }
     }
   });
@@ -87,7 +113,8 @@ export const UPLOADS_DIR = getUploadsDir();
         formData.append("signature", signature);
         formData.append("folder", "jabour_phone");
 
-        const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+        const resourceType = file.mimetype.startsWith("video/") ? "video" : "image";
+        const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`, {
           method: "POST",
           body: formData
         });

@@ -22,7 +22,11 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   instagram: "https://instagram.com/jabourphone",
   tiktok: "https://tiktok.com/@jabourphone",
   twitter: "https://twitter.com/jabourphone",
-  aboutText: "Jabour Phone est votre spécialiste des smartphones, accessoires et produits connectés au Maroc, garantissant authenticité, garantie officielle et livraison rapide."
+  aboutText: "Jabour Phone est votre spécialiste des smartphones, accessoires et produits connectés au Maroc, garantissant authenticité, garantie officielle et livraison rapide.",
+  heroVideoUrl: "/hero-video.mp4",
+  heroVideoEnabled: false,
+  heroImageUrl: null,
+  heroProductId: null
 };
 
 interface SettingsContextType {
