@@ -8,6 +8,7 @@ import { GuestOnlyRoute, ProtectedRoute } from "./components/RouteGuards";
 import { StorefrontLayout } from "./layouts/StorefrontLayout";
 import { AdminLayout } from "./layouts/AdminLayout";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { ScrollToTop } from "./components/ScrollToTop";
 
 import { Home } from "./pages/Home";
 import { Shop } from "./pages/Shop";
@@ -33,6 +34,7 @@ import { AdminNewsletter } from "./pages/admin/AdminNewsletter";
 export const App: React.FC = () => {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <ErrorBoundary>
         <LanguageProvider>
           <AuthProvider>
