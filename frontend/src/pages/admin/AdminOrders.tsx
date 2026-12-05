@@ -489,7 +489,7 @@ export const AdminOrders: React.FC = () => {
         </div>
 
         {/* Desktop Table */}
-        <div className="hidden md:block">
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-start border-collapse text-xs">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-500 uppercase tracking-wider">

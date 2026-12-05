@@ -133,7 +133,7 @@ export const AdminSettings: React.FC = () => {
         instagram: formData.instagram || null,
         tiktok: formData.tiktok || null,
         twitter: formData.twitter || null,
-        workingHours: formData.workingHours || "Mon - Sat: 9:00 AM - 8:00 PM",
+        workingHours: formData.workingHours || "Lundi - Samedi : 10:00 - 22:00",
         aboutText: formData.aboutText || null,
         heroVideoUrl: formData.heroVideoUrl?.trim() || null,
         heroVideoEnabled: Boolean(formData.heroVideoEnabled),
@@ -739,26 +739,49 @@ export const AdminSettings: React.FC = () => {
                       </label>
                     </div>
                     <div className="rounded-2xl bg-[#15161d] p-5 sm:p-6 text-white border border-gray-800 grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
-                      <div className="space-y-3">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-950/70 border border-[#0077fe]/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0077fe]">
-                          <Sparkles className="w-3 h-3" />
-                          {heroProd ? t("hero.featuredArrival") : (formData.storeName || "Jabour Phone")}
-                        </span>
-                        <p className="text-lg sm:text-xl font-black tracking-tight leading-snug">
-                          {heroProd?.title || t("hero.title")}
-                        </p>
-                        <p className="text-xs text-gray-400 line-clamp-2">
-                          {heroProd?.spec || heroProd?.description || formData.aboutText || t("hero.subtitle")}
-                        </p>
-                        <div className="flex gap-2 pt-1">
-                          <span className="px-3 py-1.5 bg-[#0077fe] rounded text-[10px] font-bold uppercase tracking-wider">
-                            {t("hero.viewDetails")}
+                      {resolved.showVideo ? (
+                        <div className="space-y-3">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-blue-950/70 border border-[#0077fe]/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0077fe]">
+                            <Sparkles className="w-3 h-3" />
+                            {t("pages.about.promiseBadge")}
                           </span>
-                          <span className="px-3 py-1.5 border border-gray-600 rounded text-[10px] font-bold uppercase tracking-wider text-gray-200">
-                            {t("hero.shopAll")}
-                          </span>
+                          <p className="text-lg sm:text-xl font-black tracking-tight leading-snug">
+                            {t("pages.about.title")}
+                          </p>
+                          <p className="text-xs text-gray-400 line-clamp-3">
+                            {formData.aboutText || t("pages.about.subtitle")}
+                          </p>
+                          <div className="flex gap-2 pt-1">
+                            <span className="px-3 py-1.5 bg-[#0077fe] rounded text-[10px] font-bold uppercase tracking-wider">
+                              {t("hero.shopAll")}
+                            </span>
+                            <span className="px-3 py-1.5 border border-gray-600 rounded text-[10px] font-bold uppercase tracking-wider text-gray-200">
+                              {t("nav.about")}
+                            </span>
+                          </div>
                         </div>
-                      </div>
+                      ) : (
+                        <div className="space-y-3">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-blue-950/70 border border-[#0077fe]/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0077fe]">
+                            <Sparkles className="w-3 h-3" />
+                            {heroProd ? t("hero.featuredArrival") : (formData.storeName || "Jabour Phone")}
+                          </span>
+                          <p className="text-lg sm:text-xl font-black tracking-tight leading-snug">
+                            {heroProd?.title || t("hero.title")}
+                          </p>
+                          <p className="text-xs text-gray-400 line-clamp-2">
+                            {heroProd?.spec || heroProd?.description || formData.aboutText || t("hero.subtitle")}
+                          </p>
+                          <div className="flex gap-2 pt-1">
+                            <span className="px-3 py-1.5 bg-[#0077fe] rounded text-[10px] font-bold uppercase tracking-wider">
+                              {t("hero.viewDetails")}
+                            </span>
+                            <span className="px-3 py-1.5 border border-gray-600 rounded text-[10px] font-bold uppercase tracking-wider text-gray-200">
+                              {t("hero.shopAll")}
+                            </span>
+                          </div>
+                        </div>
+                      )}
 
                       <div className="relative aspect-video sm:aspect-[4/3] rounded-xl overflow-hidden border border-gray-800 bg-[#1e1f29] flex items-center justify-center">
                         {formData.heroVideoEnabled ? (

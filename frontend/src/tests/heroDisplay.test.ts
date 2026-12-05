@@ -60,6 +60,7 @@ describe("Hero Display (Vedette Product & Video vs Image Vedette)", () => {
 
     assert.equal(res.heroProduct?.id, 20);
     assert.equal(res.showVideo, false);
+    assert.equal(res.textMode, "vedette_product");
     assert.equal(res.vedetteImageUrl, "/uploads/s24.jpg");
   });
 
@@ -82,6 +83,7 @@ describe("Hero Display (Vedette Product & Video vs Image Vedette)", () => {
     });
 
     assert.equal(res.showVideo, true);
+    assert.equal(res.textMode, "boutique_video");
     assert.equal(res.videoUrl, "/hero-video.mp4");
     assert.equal(res.heroProduct?.id, 20);
   });
@@ -95,6 +97,7 @@ describe("Hero Display (Vedette Product & Video vs Image Vedette)", () => {
     });
 
     assert.equal(res.showVideo, false);
+    assert.equal(res.textMode, "vedette_product");
     assert.equal(res.vedetteImageUrl, "/uploads/s24.jpg");
   });
 

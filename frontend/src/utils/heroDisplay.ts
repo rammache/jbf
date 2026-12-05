@@ -3,17 +3,18 @@ import { Product, StoreSettings } from "../types";
 export interface ResolvedHeroDisplay {
   heroProduct: Product | undefined;
   showVideo: boolean;
+  textMode: "boutique_video" | "vedette_product" | "fallback";
   videoUrl: string;
   vedetteImageUrl: string;
   fallbackImageUrl: string;
 }
 
 /**
- * Resolves which vedette product and media (video vs image vedette)
+ * Resolves which vedette product, hero text mode, and media (video vs image vedette)
  * should be displayed in front of the website.
- * - When video is active (heroVideoEnabled && heroVideoUrl), shows video.
+ * - When video is active (heroVideoEnabled && heroVideoUrl), shows video alongside boutique text.
  * - When image vedette is active (!heroVideoEnabled), prioritizes the starred
- *   vedette product's image and falls back to custom heroImageUrl or showroom.
+ *   vedette product's image & specs and falls back to custom heroImageUrl or showroom.
  */
 export function resolveHeroDisplay(
   products: Product[],
@@ -34,6 +35,11 @@ export function resolveHeroDisplay(
   const videoUrl = settings.heroVideoUrl?.trim() || "";
   const fallbackImageUrl = settings.heroImageUrl?.trim() || "";
   const showVideo = Boolean(settings.heroVideoEnabled && videoUrl);
+  const textMode: ResolvedHeroDisplay["textMode"] = showVideo
+    ? "boutique_video"
+    : heroProduct
+      ? "vedette_product"
+      : "fallback";
 
   const productImage =
     heroProduct?.images?.find((img) => Boolean(img?.trim()))?.trim() || "";
@@ -45,6 +51,7 @@ export function resolveHeroDisplay(
   return {
     heroProduct,
     showVideo,
+    textMode,
     videoUrl,
     vedetteImageUrl,
     fallbackImageUrl

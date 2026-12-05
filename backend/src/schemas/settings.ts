@@ -18,7 +18,7 @@ export const updateStoreSettingsSchema = z.object({
   instagram: z.string().nullable().optional(),
   tiktok: z.string().nullable().optional(),
   twitter: z.string().nullable().optional(),
-  workingHours: z.string().max(100).default("Mon - Sat: 9:00 AM - 8:00 PM"),
+  workingHours: z.string().max(100).default("Lundi - Samedi : 10:00 - 22:00"),
   aboutText: z.string().nullable().optional(),
   heroVideoUrl: z.string().max(500).nullable().optional(),
   heroVideoEnabled: z.boolean().optional(),

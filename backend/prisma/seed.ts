@@ -801,7 +801,7 @@ async function main() {
         currencySymbol: "DH",
         shippingFee: new Prisma.Decimal("35.00"),
         freeShippingThreshold: new Prisma.Decimal("300.00"),
-        workingHours: "Lun - Sam: 09:00 - 20:00",
+        workingHours: "Lundi - Samedi : 10:00 - 22:00",
         announcement: "🚚 Livraison Express Gratuite Partout au Maroc dès 300 DH | 100% Authentique & Garanti",
         aboutText:
           "Jabour Phone est votre référence premium au Maroc pour les smartphones récents, tablettes, audio et accessoires officiels avec garantie constructeur et paiement à la livraison.",

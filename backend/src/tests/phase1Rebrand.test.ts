@@ -32,7 +32,8 @@ describe("Phase 1 - Rebrand To Jabour Phone", () => {
       );
       assert.ok(
         content.includes('workingHours: "Mon - Sat: 9:00 AM - 8:00 PM"') ||
-          content.includes('workingHours: "Lun - Sam: 09:00 - 20:00"'),
+          content.includes('workingHours: "Lun - Sam: 09:00 - 20:00"') ||
+          content.includes('workingHours: "Lundi - Samedi : 10:00 - 22:00"'),
         "Working hours must be set"
       );
     });

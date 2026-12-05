@@ -14,6 +14,15 @@ export const Contact: React.FC = () => {
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
+  const legacyDefaultHours = new Set([
+    "Lun - Sam: 09:00 - 20:00",
+    "Mon - Sat: 9:00 AM - 8:00 PM"
+  ]);
+  const displayWorkingHours =
+    settings.workingHours && !legacyDefaultHours.has(settings.workingHours.trim())
+      ? settings.workingHours
+      : t("pages.contact.hoursWeekdays");
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !email || !message) return;
@@ -96,12 +105,8 @@ export const Contact: React.FC = () => {
             <Clock className="w-5 h-5" />
           </div>
           <h2 className="text-sm font-black uppercase text-[#15161d]">{t("pages.contact.hoursTitle")}</h2>
-          <p className="text-xs text-gray-500">
-            {settings.workingHours || t("pages.contact.hoursWeekdays")}
-          </p>
           <p className="text-xs font-semibold text-gray-800">
-            {t("pages.contact.hoursWeekdays")}<br />
-            {t("pages.contact.hoursSunday")}
+            {displayWorkingHours}
           </p>
         </div>
       </div>

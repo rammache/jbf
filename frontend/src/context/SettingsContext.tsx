@@ -18,7 +18,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   shippingFee: 35.0,
   freeShippingThreshold: 300.0,
   announcement: "Livraison express gratuite partout au Maroc dès 300 DH | 100% Authentique",
-  workingHours: "Lun - Sam: 09:00 - 20:00",
+  workingHours: "Lundi - Samedi : 10:00 - 22:00",
   facebook: "https://facebook.com/jabourphone",
   instagram: "https://instagram.com/jabourphone",
   tiktok: "https://tiktok.com/@jabourphone",

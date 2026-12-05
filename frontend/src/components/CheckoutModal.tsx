@@ -102,11 +102,11 @@ export const CheckoutModal: React.FC = () => {
           paymentMethod,
           couponCode: appliedCoupon ? appliedCoupon.code : undefined,
           items: items.map((i) => ({
-            productId: i.productId,
+            productId: Number(i.productId),
             title: i.title,
             selectedFinish: i.selectedFinish || null,
-            quantity: i.quantity,
-            price: i.price
+            quantity: Math.max(1, Number(i.quantity) || 1),
+            price: Number(i.price) || 0
           }))
         })
       });

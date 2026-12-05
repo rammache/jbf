@@ -173,7 +173,7 @@ model StoreSettings {
   instagram             String?
   tiktok                String?
   twitter               String?
-  workingHours          String   @default("Lun - Sam: 09:00 - 20:00")
+  workingHours          String   @default("Lundi - Samedi : 10:00 - 22:00")
   aboutText             String?
   heroVideoUrl          String?  @default("/hero-video.mp4")
   heroVideoEnabled      Boolean  @default(false)

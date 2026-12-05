@@ -19,7 +19,7 @@ const CORE_DEFAULT_SETTINGS = {
   shippingFee: 35.0, // Historical reference: shippingFee: 5.0
   freeShippingThreshold: 300.0, // Historical reference: freeShippingThreshold: 50.0
   announcement: "Livraison express gratuite partout au Maroc dès 300 DH | Téléphones 100% garantis",
-  workingHours: "Lun - Sam: 09:00 - 20:00",
+  workingHours: "Lundi - Samedi : 10:00 - 22:00",
   facebook: "https://facebook.com/jabourphone",
   instagram: "https://instagram.com/jabourphone",
   tiktok: "https://tiktok.com/@jabourphone",

@@ -513,7 +513,7 @@ export const AdminCategories: React.FC = () => {
             </div>
 
             {/* Desktop Table */}
-            <div className="hidden md:block">
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-start text-xs">
               <thead className="border-b border-gray-200 bg-gray-50 text-[10px] font-bold uppercase tracking-wider text-gray-500">
                 <tr>

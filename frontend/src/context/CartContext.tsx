@@ -43,7 +43,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
+      if (!saved) return [];
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.map((item) => ({
+        ...item,
+        productId: Number(item.productId),
+        price: Number(item.price) || 0,
+        quantity: Math.max(1, Number(item.quantity) || 1)
+      }));
     } catch {
       return [];
     }
@@ -65,25 +73,28 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addToCart = (product: Product, quantity: number = 1, selectedFinish?: string) => {
     const finish = selectedFinish || (product.finishes && product.finishes.length > 0 ? product.finishes[0] : "");
     const key = `${product.handle}|${finish}`;
+    const safeQty = Math.max(1, Number(quantity) || 1);
+    const safePrice = Number(product.price) || 0;
+    const safeProductId = Number(product.id);
 
     setItems((prev) => {
       const existing = prev.find((item) => item.key === key);
       if (existing) {
         return prev.map((item) =>
-          item.key === key ? { ...item, quantity: item.quantity + quantity } : item
+          item.key === key ? { ...item, quantity: item.quantity + safeQty, price: safePrice } : item
         );
       } else {
         return [
           ...prev,
           {
             key,
-            productId: product.id,
+            productId: safeProductId,
             handle: product.handle,
             title: product.title,
-            price: product.price,
+            price: safePrice,
             image: product.images[0] || "",
             selectedFinish: finish,
-            quantity
+            quantity: safeQty
           }
         ];
       }

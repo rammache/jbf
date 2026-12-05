@@ -73,6 +73,31 @@ describe("Phase 6 - Orders And Checkout", () => {
       assert.strictEqual(res.data?.city, "Beirut");
     });
 
+    it("accepts stringified Decimal price and numeric strings in order items", () => {
+      const payloadWithStringPrice = {
+        customerName: "Jabour Client",
+        customerEmail: "client@example.com",
+        customerPhone: "0623870861",
+        customerAddress: "Bd Ibn Tachfine",
+        city: "Casablanca",
+        paymentMethod: "COD",
+        items: [
+          {
+            productId: "12",
+            title: "Samsung Galaxy A55 5G 256GB",
+            selectedFinish: null,
+            quantity: "1",
+            price: "3799.00"
+          }
+        ]
+      };
+      const res = createOrderSchema.safeParse(payloadWithStringPrice);
+      assert.strictEqual(res.success, true);
+      assert.strictEqual(res.data?.items[0]?.productId, 12);
+      assert.strictEqual(res.data?.items[0]?.quantity, 1);
+      assert.strictEqual(res.data?.items[0]?.price, 3799);
+    });
+
     it("rejects createOrder when phone number is missing or too short", () => {
       const missingPhone = {
         customerName: "Michel Aoun",

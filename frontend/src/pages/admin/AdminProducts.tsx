@@ -1046,11 +1046,11 @@ export const AdminProducts: React.FC = () => {
         </div>
 
         {/* Desktop Table */}
-        <div className="hidden md:block">
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full divide-y divide-gray-200 text-start text-xs">
             <thead className="bg-[#15161d] text-white uppercase tracking-wider font-bold">
               <tr>
-                <th scope="col" className="w-10 px-4 py-3.5 text-center">
+                <th scope="col" className="w-10 px-3 py-3.5 text-center">
                   <input
                     type="checkbox"
                     checked={products.length > 0 && selectedIds.length === products.length}
@@ -1058,25 +1058,25 @@ export const AdminProducts: React.FC = () => {
                     className="rounded border-gray-400 text-[#0077fe] focus:ring-[#0077fe]"
                   />
                 </th>
-                <th scope="col" className="px-4 py-3.5">
+                <th scope="col" className="px-3 py-3.5">
                   {t("admin.products.colInfo")}
                 </th>
-                <th scope="col" className="px-4 py-3.5">
+                <th scope="col" className="px-3 py-3.5">
                   {t("admin.products.colCategory")}
                 </th>
-                <th scope="col" className="px-4 py-3.5">
+                <th scope="col" className="px-3 py-3.5">
                   {t("admin.products.colPriceCompare")}
                 </th>
-                <th scope="col" className="px-4 py-3.5">
+                <th scope="col" className="px-3 py-3.5">
                   {t("admin.products.colStockLevel")}
                 </th>
-                <th scope="col" className="px-4 py-3.5 text-center">
+                <th scope="col" className="px-3 py-3.5 text-center">
                   {t("admin.products.colActive")}
                 </th>
-                <th scope="col" className="px-4 py-3.5 text-center">
+                <th scope="col" className="px-3 py-3.5 text-center">
                   {t("admin.products.colFeatured")}
                 </th>
-                <th scope="col" className="px-4 py-3.5 text-end">
+                <th scope="col" className="sticky end-0 z-10 bg-[#15161d] px-3 py-3.5 text-end">
                   {t("admin.products.colActions")}
                 </th>
               </tr>
@@ -1112,10 +1112,10 @@ export const AdminProducts: React.FC = () => {
                   return (
                     <tr
                       key={product.id}
-                      className={`hover:bg-gray-50/80 transition-colors ${isSelected ? "bg-red-50/30" : ""
+                      className={`group hover:bg-gray-50/80 transition-colors ${isSelected ? "bg-red-50/30" : ""
                         }`}
                     >
-                      <td className="px-4 py-3 text-center">
+                      <td className="px-3 py-3 text-center">
                         <input
                           type="checkbox"
                           checked={isSelected}
@@ -1124,9 +1124,9 @@ export const AdminProducts: React.FC = () => {
                         />
                       </td>
 
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         <div className="flex items-center space-x-3">
-                          <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded border border-gray-200 bg-gray-100">
+                          <div className="h-11 w-11 flex-shrink-0 overflow-hidden rounded border border-gray-200 bg-gray-100">
                             {primaryImage ? (
                               <img
                                 src={primaryImage}
@@ -1139,11 +1139,11 @@ export const AdminProducts: React.FC = () => {
                               </div>
                             )}
                           </div>
-                          <div className="min-w-0 max-w-xs">
+                          <div className="min-w-0 max-w-[180px] lg:max-w-[220px] xl:max-w-xs">
                             <div className="font-bold text-gray-900 truncate" title={product.title}>
                               {product.title}
                             </div>
-                            <div className="flex items-center space-x-2 text-[11px] text-gray-500">
+                            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-gray-500">
                               <span className="font-medium text-gray-700">{product.brand}</span>
                               {product.sku && (
                                 <>
@@ -1164,13 +1164,13 @@ export const AdminProducts: React.FC = () => {
                         </div>
                       </td>
 
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-semibold text-gray-700">
                           {categoryName || t("admin.products.uncategorized")}
                         </span>
                       </td>
 
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3 whitespace-nowrap">
                         <div className="font-bold text-gray-900">{formatPrice(product.price)}</div>
                         {product.compare && product.compare > product.price && (
                           <div className="flex items-center space-x-1.5 text-[11px]">
@@ -1184,7 +1184,7 @@ export const AdminProducts: React.FC = () => {
                         )}
                       </td>
 
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3 whitespace-nowrap">
                         {isOutOfStock ? (
                           <span className="inline-flex items-center rounded bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-700">
                             {t("admin.products.outOfStockBadge")}
@@ -1200,7 +1200,7 @@ export const AdminProducts: React.FC = () => {
                         )}
                       </td>
 
-                      <td className="px-4 py-3 text-center">
+                      <td className="px-3 py-3 text-center">
                         <button
                           type="button"
                           dir="ltr"
@@ -1216,7 +1216,7 @@ export const AdminProducts: React.FC = () => {
                         </button>
                       </td>
 
-                      <td className="px-4 py-3 text-center">
+                      <td className="px-3 py-3 text-center">
                         <div className="inline-flex flex-col items-center gap-1">
                           <button
                             type="button"
@@ -1230,7 +1230,7 @@ export const AdminProducts: React.FC = () => {
                             <Star className={`h-5 w-5 ${isFeatured ? "fill-amber-400" : ""}`} />
                           </button>
                           {isFeatured && settings.heroProductId === product.id && (
-                            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-800">
+                            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-800 whitespace-nowrap">
                               {t("admin.products.frontBadge")}
                             </span>
                           )}
@@ -1239,7 +1239,7 @@ export const AdminProducts: React.FC = () => {
                               type="button"
                               onClick={() => handleSetFrontProduct(product)}
                               title={t("admin.products.setFrontTooltip")}
-                              className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold text-amber-700 hover:bg-amber-100"
+                              className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold text-amber-700 hover:bg-amber-100 max-w-[96px] leading-tight"
                             >
                               {t("admin.products.setFrontTooltip")}
                             </button>
@@ -1247,12 +1247,13 @@ export const AdminProducts: React.FC = () => {
                         </div>
                       </td>
 
-                      <td className="px-4 py-3 text-end">
-                        <div className="flex items-center justify-end space-x-1.5">
+                      <td className="sticky end-0 z-10 bg-white group-hover:bg-gray-50 px-3 py-3 text-end whitespace-nowrap shadow-[-6px_0_8px_-6px_rgba(0,0,0,0.08)]">
+                        <div className="flex items-center justify-end space-x-1">
                           <button
                             type="button"
                             onClick={() => openEditModal(product)}
                             title={t("admin.products.editTooltip")}
+                            aria-label={t("admin.products.editTooltip")}
                             className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-[#15161d]"
                           >
                             <Edit2 className="h-4 w-4" />
@@ -1261,6 +1262,7 @@ export const AdminProducts: React.FC = () => {
                             type="button"
                             onClick={() => handleDuplicate(product)}
                             title={t("admin.products.duplicateTooltip")}
+                            aria-label={t("admin.products.duplicateTooltip")}
                             className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-blue-600"
                           >
                             <Copy className="h-4 w-4" />
@@ -1269,6 +1271,7 @@ export const AdminProducts: React.FC = () => {
                             type="button"
                             onClick={() => setDeleteModalProduct(product)}
                             title={t("admin.products.deleteTooltip")}
+                            aria-label={t("admin.products.deleteTooltip")}
                             className="rounded p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600"
                           >
                             <Trash2 className="h-4 w-4" />

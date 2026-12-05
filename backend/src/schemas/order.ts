@@ -15,12 +15,16 @@ export type OrderStatusType = (typeof ORDER_STATUSES)[number];
 export const orderStatusSchema = z.enum(ORDER_STATUSES);
 
 export const orderItemInputSchema = z.object({
-  productId: z.number().int().positive("Valid product ID is required"),
+  productId: z.coerce.number().int().positive("Valid product ID is required"),
   title: z.string().optional(),
   selectedFinish: z.string().nullable().optional(),
-  quantity: z.number().int().min(1, "Quantity must be at least 1"),
+  quantity: z.coerce.number().int().min(1, "Quantity must be at least 1"),
   // Client-submitted price is ignored on the server, but accepted in payload for compatibility
-  price: z.number().optional()
+  // (Prisma Decimal fields arrive on the client as strings, e.g. "3799.00")
+  price: z.preprocess(
+    (val) => (val === "" || val === null || val === undefined ? undefined : Number(val)),
+    z.number().finite().optional()
+  )
 });
 
 export const createOrderSchema = z.object({

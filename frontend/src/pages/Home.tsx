@@ -93,7 +93,36 @@ export const Home: React.FC = () => {
       {/* Hero Banner (Dynamic from API featured hardware) */}
       <section className="relative bg-[#15161d] text-white overflow-hidden py-16 md:py-24 border-b border-gray-800">
         <div className="w-full px-4 sm:px-6 lg:px-10 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          {loading ? (
+          {showHeroVideo ? (
+            <div className="space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-950/60 border border-[#0077fe]/50 rounded-full text-xs font-bold uppercase text-[#0077fe] tracking-wider">
+                <Sparkles className="w-3.5 h-3.5" /> {t("pages.about.promiseBadge")}
+              </div>
+
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
+                {t("pages.about.title")}
+              </h1>
+
+              <p className="text-sm sm:text-base text-gray-300 max-w-xl font-normal leading-relaxed">
+                {settings.aboutText || t("pages.about.subtitle")}
+              </p>
+
+              <div className="flex flex-wrap gap-4 pt-2">
+                <Link
+                  to="/shop"
+                  className="px-6 py-3.5 bg-[#0077fe] hover:bg-[#005fc9] text-white font-bold text-xs uppercase tracking-wider rounded shadow-lg transition flex items-center gap-2"
+                >
+                  {t("hero.shopAll")} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+                </Link>
+                <Link
+                  to="/about"
+                  className="px-6 py-3.5 bg-transparent hover:bg-white/10 text-white border border-gray-600 font-bold text-xs uppercase tracking-wider rounded transition"
+                >
+                  {t("nav.about")}
+                </Link>
+              </div>
+            </div>
+          ) : loading ? (
             <div className="space-y-6 animate-pulse">
               <div className="h-6 w-36 bg-gray-800 rounded-full" />
               <div className="h-12 w-3/4 bg-gray-800 rounded" />
