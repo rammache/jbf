@@ -1,15 +1,20 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Loader2, Phone, Mail, MapPin } from "lucide-react";
+import { Check, Loader2, Phone, Mail, MapPin, Clock } from "lucide-react";
 import { useCategories } from "../context/CategoryContext";
 import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext";
+import { resolveWorkingHours } from "../utils/workingHours";
 import { BrandLogo } from "./BrandLogo";
 
 export const Footer: React.FC = () => {
   const { categories } = useCategories();
   const { settings } = useSettings();
   const { t, tCategory } = useLanguage();
+  const displayWorkingHours = resolveWorkingHours(
+    settings.workingHours,
+    t("pages.contact.hoursWeekdays")
+  );
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -52,16 +57,20 @@ export const Footer: React.FC = () => {
             </p>
             <div className="space-y-1.5 pt-1 text-xs text-gray-400">
               <div className="flex items-center gap-2">
-                <Phone className="w-3.5 h-3.5 text-[#0077fe]" />
+                <Phone className="w-3.5 h-3.5 text-[#0077fe] flex-shrink-0" />
                 <span>{settings.phone}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-[#0077fe]" />
+                <Mail className="w-3.5 h-3.5 text-[#0077fe] flex-shrink-0" />
                 <span>{settings.email}</span>
               </div>
               <div className="flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-[#0077fe]" />
+                <MapPin className="w-3.5 h-3.5 text-[#0077fe] flex-shrink-0" />
                 <span>{settings.address}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Clock className="w-3.5 h-3.5 text-[#0077fe] flex-shrink-0" />
+                <span>{displayWorkingHours}</span>
               </div>
             </div>
           </div>

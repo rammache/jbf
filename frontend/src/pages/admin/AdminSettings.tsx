@@ -36,7 +36,7 @@ type SettingsTab = "profile" | "media" | "commerce" | "social" | "admins" | "sec
 export const AdminSettings: React.FC = () => {
   const navigate = useNavigate();
   const { admin } = useAuth();
-  const { settings, refreshSettings, formatPrice } = useSettings();
+  const { settings, refreshSettings, applySettings, formatPrice } = useSettings();
   const { t, currencySymbol } = useLanguage();
 
   const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
@@ -147,8 +147,11 @@ export const AdminSettings: React.FC = () => {
       );
 
       if (res?.success) {
-        await refreshSettings();
-        if (activeTab === "media") {
+        if (res.data) {
+          applySettings(res.data);
+        }
+        await refreshSettings({ silent: true });
+        if (activeTab === "media" || activeTab === "profile") {
           navigate("/");
           return;
         }
@@ -229,8 +232,11 @@ export const AdminSettings: React.FC = () => {
         updates
       );
       if (res?.success) {
+        if (res.data) {
+          applySettings(res.data);
+        }
         setSettingsSuccess(t("admin.settings.settingsUpdated"));
-        await refreshSettings();
+        await refreshSettings({ silent: true });
         if (updates.heroProductId) {
           const prodRes = await api
             .get<{ success?: boolean; data?: Product[] }>("/api/products")

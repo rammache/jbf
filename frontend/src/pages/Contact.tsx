@@ -3,6 +3,7 @@ import { Phone, Mail, MapPin, Clock, MessageCircle, Send, CheckCircle } from "lu
 import { SEO } from "../components/SEO";
 import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext";
+import { resolveWorkingHours } from "../utils/workingHours";
 
 export const Contact: React.FC = () => {
   const { settings } = useSettings();
@@ -14,14 +15,10 @@ export const Contact: React.FC = () => {
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  const legacyDefaultHours = new Set([
-    "Lun - Sam: 09:00 - 20:00",
-    "Mon - Sat: 9:00 AM - 8:00 PM"
-  ]);
-  const displayWorkingHours =
-    settings.workingHours && !legacyDefaultHours.has(settings.workingHours.trim())
-      ? settings.workingHours
-      : t("pages.contact.hoursWeekdays");
+  const displayWorkingHours = resolveWorkingHours(
+    settings.workingHours,
+    t("pages.contact.hoursWeekdays")
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

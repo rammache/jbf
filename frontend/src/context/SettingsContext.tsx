@@ -34,7 +34,8 @@ interface SettingsContextType {
   settings: StoreSettings;
   loading: boolean;
   error: string | null;
-  refreshSettings: () => Promise<void>;
+  refreshSettings: (options?: { silent?: boolean }) => Promise<void>;
+  applySettings: (nextSettings: Partial<StoreSettings>) => void;
   formatPrice: (amount: number | string | null | undefined, customSymbol?: string) => string;
 }
 
@@ -45,11 +46,24 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchSettings = useCallback(async () => {
+  const applySettings = useCallback((nextSettings: Partial<StoreSettings>) => {
+    setSettings((prev) => ({
+      ...DEFAULT_STORE_SETTINGS,
+      ...prev,
+      ...nextSettings
+    }));
+  }, []);
+
+  const fetchSettings = useCallback(async (options?: { silent?: boolean }) => {
+    const silent = Boolean(options?.silent);
     try {
-      setLoading(true);
+      if (!silent) {
+        setLoading(true);
+      }
       setError(null);
-      const json = await api.get<{ success?: boolean; data?: StoreSettings }>("/api/settings");
+      const json = await api.get<{ success?: boolean; data?: StoreSettings }>("/api/settings", {
+        cache: "no-store"
+      });
       if (json.success && json.data) {
         setSettings({
           ...DEFAULT_STORE_SETTINGS,
@@ -60,7 +74,9 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       console.warn("Could not load remote store settings, using defaults:", err);
       setError(err.message || "Failed to load store settings");
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -92,6 +108,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         loading,
         error,
         refreshSettings: fetchSettings,
+        applySettings,
         formatPrice
       }}
     >

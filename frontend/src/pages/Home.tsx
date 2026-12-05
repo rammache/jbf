@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Truck, ShieldCheck, RefreshCw, Cpu, Award, FolderTree, Tag, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { Product } from "../types";
@@ -13,12 +13,13 @@ import { resolveHeroDisplay } from "../utils/heroDisplay";
 
 export const Home: React.FC = () => {
   const { categories, loading: categoriesLoading } = useCategories();
-  const { settings, formatPrice } = useSettings();
+  const { settings, refreshSettings, formatPrice } = useSettings();
   const { t, tCategory } = useLanguage();
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [videoMuted, setVideoMuted] = useState(true);
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
 
   const getConditionLabel = (cond?: string) => {
     if (!cond) return "";
@@ -35,6 +36,10 @@ export const Home: React.FC = () => {
       setSelectedCategory(categories[0].slug || categories[0].name);
     }
   }, [categories, selectedCategory]);
+
+  useEffect(() => {
+    refreshSettings({ silent: true });
+  }, [refreshSettings]);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -79,9 +84,24 @@ export const Home: React.FC = () => {
     heroProduct,
     showVideo: showHeroVideo,
     videoUrl: heroVideoUrl,
-    vedetteImageUrl,
-    fallbackImageUrl: heroImageUrl
+    vedetteImageUrl
   } = resolveHeroDisplay(products, settings);
+
+  // Ensure hero video starts playing immediately on SPA navigation (React 18 muted attribute quirk)
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video || !showHeroVideo) return;
+    video.defaultMuted = true;
+    video.muted = videoMuted;
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        video.muted = true;
+        setVideoMuted(true);
+        video.play().catch(() => {});
+      });
+    }
+  }, [showHeroVideo, heroVideoUrl, videoMuted]);
 
   return (
     <div className="space-y-16 pb-16">
@@ -192,13 +212,20 @@ export const Home: React.FC = () => {
             {showHeroVideo ? (
               <div className="relative aspect-video sm:aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border border-gray-800 bg-[#1e1f29]">
                 <video
+                  ref={heroVideoRef}
                   key={heroVideoUrl}
                   src={resolveMediaUrl(heroVideoUrl)}
-                  poster={resolveMediaUrl(heroProduct?.images?.[0] || heroImageUrl || "/showroom.jpg")}
+                  preload="auto"
                   autoPlay
                   muted={videoMuted}
                   loop
                   playsInline
+                  onCanPlay={() => {
+                    const video = heroVideoRef.current;
+                    if (video && video.paused) {
+                      video.play().catch(() => {});
+                    }
+                  }}
                   className="w-full h-full object-cover"
                 />
                 <button

@@ -23,7 +23,7 @@ import {
   X
 } from "lucide-react";
 import { api, ApiError } from "../../api";
-import { Product } from "../../types";
+import { Product, StoreSettings } from "../../types";
 import { useCategories } from "../../context/CategoryContext";
 import { useSettings } from "../../context/SettingsContext";
 import { useLanguage } from "../../context/LanguageContext";
@@ -93,7 +93,7 @@ const INITIAL_FORM: ProductFormData = {
 
 export const AdminProducts: React.FC = () => {
   const { categories, refreshCategories } = useCategories();
-  const { settings, refreshSettings, formatPrice } = useSettings();
+  const { settings, refreshSettings, applySettings, formatPrice } = useSettings();
   const { t, currencySymbol } = useLanguage();
 
   const conditionLabel = (condition: string) => {
@@ -284,8 +284,14 @@ export const AdminProducts: React.FC = () => {
     setFrontDisplayLoading(true);
     setError("");
     try {
-      await api.patch("/api/admin/settings/hero-display", { heroVideoEnabled: useVideo });
-      await refreshSettings();
+      const res = await api.patch<{ success?: boolean; data?: StoreSettings }>(
+        "/api/admin/settings/hero-display",
+        { heroVideoEnabled: useVideo }
+      );
+      if (res?.data) {
+        applySettings(res.data);
+      }
+      await refreshSettings({ silent: true });
       setSuccessMessage(
         useVideo
           ? t("admin.products.frontModeUpdatedVideo")
@@ -304,7 +310,13 @@ export const AdminProducts: React.FC = () => {
     setFrontDisplayLoading(true);
     setError("");
     try {
-      await api.patch("/api/admin/settings/hero-display", { heroProductId: product.id });
+      const res = await api.patch<{ success?: boolean; data?: StoreSettings }>(
+        "/api/admin/settings/hero-display",
+        { heroProductId: product.id }
+      );
+      if (res?.data) {
+        applySettings(res.data);
+      }
       setProducts((prev) =>
         prev.map((p) =>
           p.id === product.id
@@ -312,7 +324,7 @@ export const AdminProducts: React.FC = () => {
             : p
         )
       );
-      await refreshSettings();
+      await refreshSettings({ silent: true });
       setSuccessMessage(t("admin.products.frontProductSet", { title: product.title }));
       setTimeout(() => setSuccessMessage(""), 3000);
     } catch (err: any) {

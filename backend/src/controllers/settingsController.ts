@@ -150,6 +150,7 @@ export async function getOrCreateStoreSettings(): Promise<StoreSettingsWithHeroM
 
 export const getStoreSettings = async (_req: Request, res: Response): Promise<void> => {
   try {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     const settings = await getOrCreateStoreSettings();
     res.json({
       success: true,
@@ -167,6 +168,7 @@ export const getStoreSettings = async (_req: Request, res: Response): Promise<vo
 
 export const adminGetStoreSettings = async (_req: Request, res: Response): Promise<void> => {
   try {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     const settings = await getOrCreateStoreSettings();
     res.json({
       success: true,
