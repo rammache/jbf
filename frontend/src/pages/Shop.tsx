@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { Filter, X, SlidersHorizontal } from "lucide-react";
 import { Product } from "../types";
 import { ProductCard } from "../components/ProductCard";
+import { BoutiqueMap } from "../components/BoutiqueMap";
 import { useCategories } from "../context/CategoryContext";
 import { useLanguage } from "../context/LanguageContext";
 import { SEO } from "../components/SEO";
@@ -261,7 +262,7 @@ export const Shop: React.FC = () => {
         </aside>
 
         {/* Product Grid Area */}
-        <main className="md:col-span-3">
+        <section className="md:col-span-3">
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse">
               {[...Array(6)].map((_, i) => (
@@ -325,7 +326,12 @@ export const Shop: React.FC = () => {
               )}
             </div>
           )}
-        </main>
+        </section>
+      </div>
+
+      {/* Boutique Location Map */}
+      <div className="mt-14 pt-10 border-t border-gray-200">
+        <BoutiqueMap />
       </div>
     </div>
   );

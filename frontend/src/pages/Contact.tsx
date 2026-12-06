@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Phone, Mail, MapPin, Clock, MessageCircle, Send, CheckCircle } from "lucide-react";
 import { SEO } from "../components/SEO";
+import { BoutiqueMap } from "../components/BoutiqueMap";
 import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext";
 import { resolveWorkingHours } from "../utils/workingHours";
@@ -240,14 +241,7 @@ export const Contact: React.FC = () => {
             </div>
 
             <div className="pt-2">
-              <a
-                href="https://maps.google.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold uppercase tracking-wider rounded-lg transition"
-              >
-                <MapPin className="w-3.5 h-3.5" /> Google Maps
-              </a>
+              <BoutiqueMap variant="compact" />
             </div>
           </div>
         </div>

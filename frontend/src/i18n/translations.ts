@@ -139,6 +139,10 @@ export interface Translations {
     minPrice: string;
     maxPrice: string;
     allDepartments: string;
+    mapBadge: string;
+    mapTitle: string;
+    mapSubtitle: string;
+    openInMaps: string;
   };
   product: {
     specifications: string;
@@ -1135,7 +1139,11 @@ export const translations: Record<SupportedLanguage, Translations> = {
       productsCount: "produits disponibles dans la boutique.",
       minPrice: "Min",
       maxPrice: "Max",
-      allDepartments: "Tous les rayons"
+      allDepartments: "Tous les rayons",
+      mapBadge: "Notre Boutique Physique",
+      mapTitle: "Visitez Jabour Phone à Casablanca",
+      mapSubtitle: "Retrouvez notre showroom sur la carte pour tester nos appareils ou récupérer votre commande sur place.",
+      openInMaps: "Ouvrir dans Google Maps"
     },
     product: {
       specifications: "Fiche technique",
@@ -2137,7 +2145,11 @@ export const translations: Record<SupportedLanguage, Translations> = {
       productsCount: "منتجات متوفرة في المتجر.",
       minPrice: "الأدنى",
       maxPrice: "الأقصى",
-      allDepartments: "جميع الأقسام"
+      allDepartments: "جميع الأقسام",
+      mapBadge: "متجرنا الفعلي",
+      mapTitle: "زوروا متجر جبور فون في الدار البيضاء",
+      mapSubtitle: "تفضلوا بزيارة معرضنا على الخريطة لمعاينة الأجهزة عن قرب أو استلام طلباتكم مباشرة.",
+      openInMaps: "فتح في خرائط جوجل"
     },
     product: {
       specifications: "المواصفات التقنية",

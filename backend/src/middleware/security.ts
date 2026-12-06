@@ -27,7 +27,7 @@ export function securityHeaders() {
     // Content Security Policy
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'self'; img-src 'self' data: https: blob:; media-src 'self' data: https: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' http: https:; font-src 'self' data:; object-src 'none'; base-uri 'self';"
+      "default-src 'self'; img-src 'self' data: https: blob:; media-src 'self' data: https: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' http: https:; font-src 'self' data:; frame-src 'self' https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self';"
     );
 
     // Cross-Origin headers
