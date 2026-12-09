@@ -4,7 +4,7 @@ import { LanguageProvider } from "./context/LanguageContext";
 import { AuthProvider } from "./context/AuthContext";
 import { SettingsProvider } from "./context/SettingsContext";
 import { CategoryProvider } from "./context/CategoryContext";
-import { GuestOnlyRoute, ProtectedRoute } from "./components/RouteGuards";
+import { GuestOnlyRoute, ProtectedRoute, RoleProtectedRoute } from "./components/RouteGuards";
 import { StorefrontLayout } from "./layouts/StorefrontLayout";
 import { AdminLayout } from "./layouts/AdminLayout";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -47,12 +47,14 @@ export const App: React.FC = () => {
 
                 <Route element={<ProtectedRoute />}>
                   <Route path="/admin" element={<AdminLayout />}>
-                    <Route index element={<AdminOverview />} />
-                    <Route path="categories" element={<AdminCategories />} />
+                    <Route element={<RoleProtectedRoute allowedRoles={["SUPER_ADMIN", "ADMIN"]} fallbackPath="/admin/orders" />}>
+                      <Route index element={<AdminOverview />} />
+                      <Route path="categories" element={<AdminCategories />} />
+                      <Route path="coupons" element={<AdminCoupons />} />
+                      <Route path="newsletter" element={<AdminNewsletter />} />
+                    </Route>
                     <Route path="products" element={<AdminProducts />} />
                     <Route path="orders" element={<AdminOrders />} />
-                    <Route path="coupons" element={<AdminCoupons />} />
-                    <Route path="newsletter" element={<AdminNewsletter />} />
                     <Route path="settings" element={<AdminSettings />} />
                     <Route path="*" element={<Navigate to="/admin" replace />} />
                   </Route>

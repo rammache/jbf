@@ -39,7 +39,8 @@ export const AdminSettings: React.FC = () => {
   const { settings, refreshSettings, applySettings, formatPrice } = useSettings();
   const { t, currencySymbol } = useLanguage();
 
-  const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
+  const isSuperAdmin = admin?.role === "SUPER_ADMIN";
+  const [activeTab, setActiveTab] = useState<SettingsTab>(isSuperAdmin ? "profile" : "security");
   const [savingSettings, setSavingSettings] = useState(false);
   const [togglingMediaMode, setTogglingMediaMode] = useState(false);
   const [settingsSuccess, setSettingsSuccess] = useState("");
@@ -94,10 +95,14 @@ export const AdminSettings: React.FC = () => {
   };
 
   useEffect(() => {
-    if (activeTab === "admins") {
+    if (!isSuperAdmin && activeTab !== "security") {
+      setActiveTab("security");
+      return;
+    }
+    if (isSuperAdmin && activeTab === "admins") {
       fetchAdminUsers();
     }
-    if (activeTab === "media") {
+    if (isSuperAdmin && activeTab === "media") {
       api
         .get<{ success?: boolean; data?: Product[] }>("/api/products")
         .then((json) => {
@@ -107,7 +112,7 @@ export const AdminSettings: React.FC = () => {
         })
         .catch(() => {});
     }
-  }, [activeTab]);
+  }, [activeTab, isSuperAdmin]);
 
   const handleSaveStoreSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -380,65 +385,69 @@ export const AdminSettings: React.FC = () => {
 
       {/* Tabs Bar */}
       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-gray-200 pb-px">
-        <button
-          onClick={() => setActiveTab("profile")}
-          className={`flex items-center gap-2 px-3 sm:px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap ${
-            activeTab === "profile"
-              ? "border-[#0077fe] text-[#0077fe]"
-              : "border-transparent text-gray-500 hover:text-[#15161d]"
-          }`}
-        >
-          <Store className="w-4 h-4" />
-          {t("admin.settings.tabProfile")}
-        </button>
+        {isSuperAdmin && (
+          <>
+            <button
+              onClick={() => setActiveTab("profile")}
+              className={`flex items-center gap-2 px-3 sm:px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap ${
+                activeTab === "profile"
+                  ? "border-[#0077fe] text-[#0077fe]"
+                  : "border-transparent text-gray-500 hover:text-[#15161d]"
+              }`}
+            >
+              <Store className="w-4 h-4" />
+              {t("admin.settings.tabProfile")}
+            </button>
 
-        <button
-          onClick={() => setActiveTab("media")}
-          className={`flex items-center gap-2 px-3 sm:px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap ${
-            activeTab === "media"
-              ? "border-[#0077fe] text-[#0077fe]"
-              : "border-transparent text-gray-500 hover:text-[#15161d]"
-          }`}
-        >
-          <Video className="w-4 h-4" />
-          {t("admin.settings.tabMedia")}
-        </button>
+            <button
+              onClick={() => setActiveTab("media")}
+              className={`flex items-center gap-2 px-3 sm:px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap ${
+                activeTab === "media"
+                  ? "border-[#0077fe] text-[#0077fe]"
+                  : "border-transparent text-gray-500 hover:text-[#15161d]"
+              }`}
+            >
+              <Video className="w-4 h-4" />
+              {t("admin.settings.tabMedia")}
+            </button>
 
-        <button
-          onClick={() => setActiveTab("commerce")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap ${
-            activeTab === "commerce"
-              ? "border-[#0077fe] text-[#0077fe]"
-              : "border-transparent text-gray-500 hover:text-[#15161d]"
-          }`}
-        >
-          <CreditCard className="w-4 h-4" />
-          {t("admin.settings.tabCommerce")}
-        </button>
+            <button
+              onClick={() => setActiveTab("commerce")}
+              className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap ${
+                activeTab === "commerce"
+                  ? "border-[#0077fe] text-[#0077fe]"
+                  : "border-transparent text-gray-500 hover:text-[#15161d]"
+              }`}
+            >
+              <CreditCard className="w-4 h-4" />
+              {t("admin.settings.tabCommerce")}
+            </button>
 
-        <button
-          onClick={() => setActiveTab("social")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap ${
-            activeTab === "social"
-              ? "border-[#0077fe] text-[#0077fe]"
-              : "border-transparent text-gray-500 hover:text-[#15161d]"
-          }`}
-        >
-          <Share2 className="w-4 h-4" />
-          {t("admin.settings.tabSocial")}
-        </button>
+            <button
+              onClick={() => setActiveTab("social")}
+              className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap ${
+                activeTab === "social"
+                  ? "border-[#0077fe] text-[#0077fe]"
+                  : "border-transparent text-gray-500 hover:text-[#15161d]"
+              }`}
+            >
+              <Share2 className="w-4 h-4" />
+              {t("admin.settings.tabSocial")}
+            </button>
 
-        <button
-          onClick={() => setActiveTab("admins")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap ${
-            activeTab === "admins"
-              ? "border-[#0077fe] text-[#0077fe]"
-              : "border-transparent text-gray-500 hover:text-[#15161d]"
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          {t("admin.settings.tabAdmins")}
-        </button>
+            <button
+              onClick={() => setActiveTab("admins")}
+              className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap ${
+                activeTab === "admins"
+                  ? "border-[#0077fe] text-[#0077fe]"
+                  : "border-transparent text-gray-500 hover:text-[#15161d]"
+              }`}
+            >
+              <Users className="w-4 h-4" />
+              {t("admin.settings.tabAdmins")}
+            </button>
+          </>
+        )}
 
         <button
           onClick={() => setActiveTab("security")}
@@ -454,7 +463,7 @@ export const AdminSettings: React.FC = () => {
       </div>
 
       {/* Tab 1: Store Profile */}
-      {activeTab === "profile" && (
+      {isSuperAdmin && activeTab === "profile" && (
         <form onSubmit={handleSaveStoreSettings} className="space-y-6">
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-4">
             <h2 className="text-sm font-black uppercase text-[#15161d]">{t("admin.settings.profileHeading")}</h2>
@@ -584,7 +593,7 @@ export const AdminSettings: React.FC = () => {
       )}
 
       {/* Tab 2: Hero Media & Video */}
-      {activeTab === "media" && (
+      {isSuperAdmin && activeTab === "media" && (
         <form onSubmit={handleSaveStoreSettings} className="space-y-6">
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -998,7 +1007,7 @@ export const AdminSettings: React.FC = () => {
       )}
 
       {/* Tab 3: Commerce & Shipping */}
-      {activeTab === "commerce" && (
+      {isSuperAdmin && activeTab === "commerce" && (
         <form onSubmit={handleSaveStoreSettings} className="space-y-6">
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-4">
             <h2 className="text-sm font-black uppercase text-[#15161d]">{t("admin.settings.commerceHeading")}</h2>
@@ -1097,7 +1106,7 @@ export const AdminSettings: React.FC = () => {
       )}
 
       {/* Tab 3: Social Media */}
-      {activeTab === "social" && (
+      {isSuperAdmin && activeTab === "social" && (
         <form onSubmit={handleSaveStoreSettings} className="space-y-6">
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-4">
             <h2 className="text-sm font-black uppercase text-[#15161d]">{t("admin.settings.socialHeading")}</h2>
@@ -1175,7 +1184,7 @@ export const AdminSettings: React.FC = () => {
       )}
 
       {/* Tab 4: Admin Accounts & Roles */}
-      {activeTab === "admins" && (
+      {isSuperAdmin && activeTab === "admins" && (
         <div className="space-y-6">
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">

@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { api, ApiError } from "../../api";
 import { Product, StoreSettings } from "../../types";
+import { useAuth } from "../../context/AuthContext";
 import { useCategories } from "../../context/CategoryContext";
 import { useSettings } from "../../context/SettingsContext";
 import { useLanguage } from "../../context/LanguageContext";
@@ -92,6 +93,9 @@ const INITIAL_FORM: ProductFormData = {
 };
 
 export const AdminProducts: React.FC = () => {
+  const { admin } = useAuth();
+  const isReadOnly = admin?.role === "STAFF";
+  const isSuperAdmin = admin?.role === "SUPER_ADMIN";
   const { categories, refreshCategories } = useCategories();
   const { settings, refreshSettings, applySettings, formatPrice } = useSettings();
   const { t, currencySymbol } = useLanguage();
@@ -652,9 +656,16 @@ export const AdminProducts: React.FC = () => {
       {/* Header and Actions */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-black uppercase tracking-tight text-[#15161d]">
-            {t("admin.products.title")}
-          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-black uppercase tracking-tight text-[#15161d]">
+              {t("admin.products.title")}
+            </h1>
+            {isReadOnly && (
+              <span className="rounded-full border border-gray-200 bg-gray-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-700">
+                {t("admin.settings.roles.STAFF")}
+              </span>
+            )}
+          </div>
           <p className="text-sm text-gray-500">
             {t("admin.products.subtitle")}
           </p>
@@ -669,14 +680,16 @@ export const AdminProducts: React.FC = () => {
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             <span>{t("admin.common.refresh")}</span>
           </button>
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="inline-flex items-center space-x-2 rounded bg-[#0077fe] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-[#b0001e] transition-colors"
-          >
-            <Plus className="h-4 w-4" />
-            <span>{t("admin.products.addProduct")}</span>
-          </button>
+          {!isReadOnly && (
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="inline-flex items-center space-x-2 rounded bg-[#0077fe] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-[#b0001e] transition-colors"
+            >
+              <Plus className="h-4 w-4" />
+              <span>{t("admin.products.addProduct")}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -713,7 +726,7 @@ export const AdminProducts: React.FC = () => {
       </div>
 
       {/* Front-of-Website Showcase Bar (Vedette Product & Video vs Image Vedette) */}
-      {(() => {
+      {isSuperAdmin && (() => {
         const featuredList = products.filter((p) => (p.isFeatured ?? p.featured) && p.isActive !== false);
         const frontProduct =
           (settings.heroProductId
@@ -879,7 +892,7 @@ export const AdminProducts: React.FC = () => {
       </div>
 
       {/* Bulk Action Toolbar */}
-      {selectedIds.length > 0 && (
+      {!isReadOnly && selectedIds.length > 0 && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg bg-blue-50 px-4 py-3 border border-blue-200">
           <div className="flex items-center gap-2 text-xs font-bold text-blue-900">
             <CheckSquare className="h-4 w-4 text-blue-600" />
@@ -948,12 +961,14 @@ export const AdminProducts: React.FC = () => {
               return (
                 <div key={product.id} className={`p-4 space-y-3 ${isSelected ? "bg-blue-50/40" : ""}`}>
                   <div className="flex items-start gap-3">
-                    <input
-                      type="checkbox"
-                      checked={isSelected}
-                      onChange={() => handleToggleSelect(product.id)}
-                      className="mt-1 rounded border-gray-300 text-[#0077fe] focus:ring-[#0077fe]"
-                    />
+                    {!isReadOnly && (
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => handleToggleSelect(product.id)}
+                        className="mt-1 rounded border-gray-300 text-[#0077fe] focus:ring-[#0077fe]"
+                      />
+                    )}
                     <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded border border-gray-200 bg-gray-100">
                       {primaryImage ? (
                         <img src={primaryImage} alt={product.title} className="h-full w-full object-cover" />
@@ -989,31 +1004,49 @@ export const AdminProducts: React.FC = () => {
 
                   <div className="flex items-center justify-between pt-1">
                     <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        dir="ltr"
-                        onClick={() => handleToggleActive(product)}
-                        title={product.isActive ? t("admin.products.clickToDeactivate") : t("admin.products.clickToActivate")}
-                        className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${product.isActive ? "bg-[#0077fe]" : "bg-gray-300"}`}
-                      >
+                      {isReadOnly ? (
                         <span
-                          className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${product.isActive ? "translate-x-4" : "translate-x-0"}`}
-                        />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleToggleFeatured(product)}
-                        title={isFeatured ? t("admin.products.removeFeatured") : t("admin.products.markFeatured")}
-                        className={`p-1 transition-colors ${isFeatured ? "text-amber-500" : "text-gray-300 hover:text-gray-500"}`}
-                      >
-                        <Star className={`h-4 w-4 ${isFeatured ? "fill-amber-400" : ""}`} />
-                      </button>
+                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            product.isActive
+                              ? "bg-blue-50 text-[#0077fe]"
+                              : "bg-gray-100 text-gray-500"
+                          }`}
+                        >
+                          {product.isActive ? t("admin.products.statusActive") : t("admin.products.statusDraft")}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          dir="ltr"
+                          onClick={() => handleToggleActive(product)}
+                          title={product.isActive ? t("admin.products.clickToDeactivate") : t("admin.products.clickToActivate")}
+                          className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${product.isActive ? "bg-[#0077fe]" : "bg-gray-300"}`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${product.isActive ? "translate-x-4" : "translate-x-0"}`}
+                          />
+                        </button>
+                      )}
+                      {isReadOnly ? (
+                        <span className={`p-1 ${isFeatured ? "text-amber-500" : "text-gray-300"}`}>
+                          <Star className={`h-4 w-4 ${isFeatured ? "fill-amber-400" : ""}`} />
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleToggleFeatured(product)}
+                          title={isFeatured ? t("admin.products.removeFeatured") : t("admin.products.markFeatured")}
+                          className={`p-1 transition-colors ${isFeatured ? "text-amber-500" : "text-gray-300 hover:text-gray-500"}`}
+                        >
+                          <Star className={`h-4 w-4 ${isFeatured ? "fill-amber-400" : ""}`} />
+                        </button>
+                      )}
                       {isFeatured && settings.heroProductId === product.id && (
                         <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
                           {t("admin.products.frontBadge")}
                         </span>
                       )}
-                      {isFeatured && settings.heroProductId !== product.id && product.isActive && (
+                      {isSuperAdmin && isFeatured && settings.heroProductId !== product.id && product.isActive && (
                         <button
                           type="button"
                           onClick={() => handleSetFrontProduct(product)}
@@ -1024,32 +1057,34 @@ export const AdminProducts: React.FC = () => {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(product)}
-                        title={t("admin.products.editTooltip")}
-                        className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-[#15161d]"
-                      >
-                        <Edit2 className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDuplicate(product)}
-                        title={t("admin.products.duplicateTooltip")}
-                        className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-blue-600"
-                      >
-                        <Copy className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteModalProduct(product)}
-                        title={t("admin.products.deleteTooltip")}
-                        className="rounded p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
+                    {!isReadOnly && (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(product)}
+                          title={t("admin.products.editTooltip")}
+                          className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-[#15161d]"
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDuplicate(product)}
+                          title={t("admin.products.duplicateTooltip")}
+                          className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-blue-600"
+                        >
+                          <Copy className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteModalProduct(product)}
+                          title={t("admin.products.deleteTooltip")}
+                          className="rounded p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               );
@@ -1062,14 +1097,16 @@ export const AdminProducts: React.FC = () => {
           <table className="w-full divide-y divide-gray-200 text-start text-xs">
             <thead className="bg-[#15161d] text-white uppercase tracking-wider font-bold">
               <tr>
-                <th scope="col" className="w-10 px-3 py-3.5 text-center">
-                  <input
-                    type="checkbox"
-                    checked={products.length > 0 && selectedIds.length === products.length}
-                    onChange={handleSelectAll}
-                    className="rounded border-gray-400 text-[#0077fe] focus:ring-[#0077fe]"
-                  />
-                </th>
+                {!isReadOnly && (
+                  <th scope="col" className="w-10 px-3 py-3.5 text-center">
+                    <input
+                      type="checkbox"
+                      checked={products.length > 0 && selectedIds.length === products.length}
+                      onChange={handleSelectAll}
+                      className="rounded border-gray-400 text-[#0077fe] focus:ring-[#0077fe]"
+                    />
+                  </th>
+                )}
                 <th scope="col" className="px-3 py-3.5">
                   {t("admin.products.colInfo")}
                 </th>
@@ -1088,22 +1125,24 @@ export const AdminProducts: React.FC = () => {
                 <th scope="col" className="px-3 py-3.5 text-center">
                   {t("admin.products.colFeatured")}
                 </th>
-                <th scope="col" className="sticky end-0 z-10 bg-[#15161d] px-3 py-3.5 text-end">
-                  {t("admin.products.colActions")}
-                </th>
+                {!isReadOnly && (
+                  <th scope="col" className="sticky end-0 z-10 bg-[#15161d] px-3 py-3.5 text-end">
+                    {t("admin.products.colActions")}
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 bg-white">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-gray-500">
+                  <td colSpan={isReadOnly ? 6 : 8} className="py-12 text-center text-gray-500">
                     <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#0077fe]" />
                     <span className="mt-2 block font-medium">{t("admin.products.loading")}</span>
                   </td>
                 </tr>
               ) : products.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-gray-500">
+                  <td colSpan={isReadOnly ? 6 : 8} className="py-12 text-center text-gray-500">
                     <Package className="mx-auto h-8 w-8 text-gray-300" />
                     <p className="mt-2 font-semibold text-gray-700">{t("admin.products.noFound")}</p>
                     <p className="text-xs text-gray-400">
@@ -1127,14 +1166,16 @@ export const AdminProducts: React.FC = () => {
                       className={`group hover:bg-gray-50/80 transition-colors ${isSelected ? "bg-red-50/30" : ""
                         }`}
                     >
-                      <td className="px-3 py-3 text-center">
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={() => handleToggleSelect(product.id)}
-                          className="rounded border-gray-300 text-[#0077fe] focus:ring-[#0077fe]"
-                        />
-                      </td>
+                      {!isReadOnly && (
+                        <td className="px-3 py-3 text-center">
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => handleToggleSelect(product.id)}
+                            className="rounded border-gray-300 text-[#0077fe] focus:ring-[#0077fe]"
+                          />
+                        </td>
+                      )}
 
                       <td className="px-3 py-3">
                         <div className="flex items-center space-x-3">
@@ -1213,40 +1254,58 @@ export const AdminProducts: React.FC = () => {
                       </td>
 
                       <td className="px-3 py-3 text-center">
-                        <button
-                          type="button"
-                          dir="ltr"
-                          onClick={() => handleToggleActive(product)}
-                          title={product.isActive ? t("admin.products.clickToDeactivate") : t("admin.products.clickToActivate")}
-                          className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${product.isActive ? "bg-[#0077fe]" : "bg-gray-300"
-                            }`}
-                        >
+                        {isReadOnly ? (
                           <span
-                            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${product.isActive ? "translate-x-4" : "translate-x-0"
+                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              product.isActive
+                                ? "bg-blue-50 text-[#0077fe]"
+                                : "bg-gray-100 text-gray-500"
+                            }`}
+                          >
+                            {product.isActive ? t("admin.products.statusActive") : t("admin.products.statusDraft")}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            dir="ltr"
+                            onClick={() => handleToggleActive(product)}
+                            title={product.isActive ? t("admin.products.clickToDeactivate") : t("admin.products.clickToActivate")}
+                            className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${product.isActive ? "bg-[#0077fe]" : "bg-gray-300"
                               }`}
-                          />
-                        </button>
+                          >
+                            <span
+                              className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${product.isActive ? "translate-x-4" : "translate-x-0"
+                                }`}
+                            />
+                          </button>
+                        )}
                       </td>
 
                       <td className="px-3 py-3 text-center">
                         <div className="inline-flex flex-col items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleFeatured(product)}
-                            title={isFeatured ? t("admin.products.removeFeatured") : t("admin.products.markFeatured")}
-                            className={`p-1 transition-colors ${isFeatured
-                                ? "text-amber-500 hover:text-amber-600"
-                                : "text-gray-300 hover:text-gray-500"
-                              }`}
-                          >
-                            <Star className={`h-5 w-5 ${isFeatured ? "fill-amber-400" : ""}`} />
-                          </button>
+                          {isReadOnly ? (
+                            <span className={`p-1 ${isFeatured ? "text-amber-500" : "text-gray-300"}`}>
+                              <Star className={`h-5 w-5 ${isFeatured ? "fill-amber-400" : ""}`} />
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleFeatured(product)}
+                              title={isFeatured ? t("admin.products.removeFeatured") : t("admin.products.markFeatured")}
+                              className={`p-1 transition-colors ${isFeatured
+                                  ? "text-amber-500 hover:text-amber-600"
+                                  : "text-gray-300 hover:text-gray-500"
+                                }`}
+                            >
+                              <Star className={`h-5 w-5 ${isFeatured ? "fill-amber-400" : ""}`} />
+                            </button>
+                          )}
                           {isFeatured && settings.heroProductId === product.id && (
                             <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-800 whitespace-nowrap">
                               {t("admin.products.frontBadge")}
                             </span>
                           )}
-                          {isFeatured && settings.heroProductId !== product.id && product.isActive && (
+                          {isSuperAdmin && isFeatured && settings.heroProductId !== product.id && product.isActive && (
                             <button
                               type="button"
                               onClick={() => handleSetFrontProduct(product)}
@@ -1259,37 +1318,39 @@ export const AdminProducts: React.FC = () => {
                         </div>
                       </td>
 
-                      <td className="sticky end-0 z-10 bg-white group-hover:bg-gray-50 px-3 py-3 text-end whitespace-nowrap shadow-[-6px_0_8px_-6px_rgba(0,0,0,0.08)]">
-                        <div className="flex items-center justify-end space-x-1">
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(product)}
-                            title={t("admin.products.editTooltip")}
-                            aria-label={t("admin.products.editTooltip")}
-                            className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-[#15161d]"
-                          >
-                            <Edit2 className="h-4 w-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDuplicate(product)}
-                            title={t("admin.products.duplicateTooltip")}
-                            aria-label={t("admin.products.duplicateTooltip")}
-                            className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-blue-600"
-                          >
-                            <Copy className="h-4 w-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeleteModalProduct(product)}
-                            title={t("admin.products.deleteTooltip")}
-                            aria-label={t("admin.products.deleteTooltip")}
-                            className="rounded p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
+                      {!isReadOnly && (
+                        <td className="sticky end-0 z-10 bg-white group-hover:bg-gray-50 px-3 py-3 text-end whitespace-nowrap shadow-[-6px_0_8px_-6px_rgba(0,0,0,0.08)]">
+                          <div className="flex items-center justify-end space-x-1">
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(product)}
+                              title={t("admin.products.editTooltip")}
+                              aria-label={t("admin.products.editTooltip")}
+                              className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-[#15161d]"
+                            >
+                              <Edit2 className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDuplicate(product)}
+                              title={t("admin.products.duplicateTooltip")}
+                              aria-label={t("admin.products.duplicateTooltip")}
+                              className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-blue-600"
+                            >
+                              <Copy className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteModalProduct(product)}
+                              title={t("admin.products.deleteTooltip")}
+                              aria-label={t("admin.products.deleteTooltip")}
+                              className="rounded p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   );
                 })

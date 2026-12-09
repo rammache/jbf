@@ -3,7 +3,9 @@ import { prisma } from "../prisma.js";
 import { ADMIN_AUTH_COOKIE_NAME, getAdminCookieOptions } from "../utils/authCookie.js";
 import { verifyAdminToken } from "../utils/jwt.js";
 
-const ALLOWED_ADMIN_ROLES = ["SUPER_ADMIN", "ADMIN", "STAFF"];
+export type AdminRole = "SUPER_ADMIN" | "ADMIN" | "STAFF";
+
+const ALLOWED_ADMIN_ROLES: readonly AdminRole[] = ["SUPER_ADMIN", "ADMIN", "STAFF"];
 
 export interface AuthenticatedAdmin {
   id: number;
@@ -18,6 +20,20 @@ declare global {
       admin?: AuthenticatedAdmin;
     }
   }
+}
+
+export function requireRole(...allowedRoles: AdminRole[]) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const role = req.admin?.role as AdminRole | undefined;
+    if (!role || !allowedRoles.includes(role)) {
+      res.status(403).json({
+        success: false,
+        error: "You do not have permission to perform this action."
+      });
+      return;
+    }
+    next();
+  };
 }
 
 export async function requireAdmin(
@@ -46,7 +62,7 @@ export async function requireAdmin(
       return;
     }
 
-    if (!ALLOWED_ADMIN_ROLES.includes(admin.role)) {
+    if (!ALLOWED_ADMIN_ROLES.includes(admin.role as AdminRole)) {
       res.status(403).json({ success: false, error: "Admin access required." });
       return;
     }

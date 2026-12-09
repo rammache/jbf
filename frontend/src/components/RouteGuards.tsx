@@ -84,14 +84,28 @@ export const ProtectedRoute: React.FC = () => {
 };
 
 export const GuestOnlyRoute: React.FC = () => {
-  const { status } = useAuth();
+  const { admin, status } = useAuth();
 
   if (status === "loading") {
     return <SessionLoadingScreen />;
   }
 
   if (status === "authenticated") {
-    return <Navigate to="/admin" replace />;
+    return <Navigate to={admin?.role === "STAFF" ? "/admin/orders" : "/admin"} replace />;
+  }
+
+  return <Outlet />;
+};
+
+export const RoleProtectedRoute: React.FC<{
+  allowedRoles: string[];
+  fallbackPath?: string;
+}> = ({ allowedRoles, fallbackPath }) => {
+  const { admin } = useAuth();
+
+  if (!admin || !allowedRoles.includes(admin.role)) {
+    const target = fallbackPath ?? (admin?.role === "STAFF" ? "/admin/orders" : "/admin");
+    return <Navigate to={target} replace />;
   }
 
   return <Outlet />;

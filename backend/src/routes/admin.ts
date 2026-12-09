@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requireAdmin } from "../middleware/requireAdmin.js";
+import { requireAdmin, requireRole } from "../middleware/requireAdmin.js";
 import { validateBody } from "../middleware/validate.js";
 import { uploadMiddleware, mediaUploadMiddleware } from "../middleware/upload.js";
 import { changePasswordSchema } from "../schemas/auth.js";
@@ -75,65 +75,69 @@ const router = Router();
 
 router.use(requireAdmin);
 
+const superAdminOnly = requireRole("SUPER_ADMIN");
+const adminOrSuperAdmin = requireRole("SUPER_ADMIN", "ADMIN");
+const anyStaffOrAdmin = requireRole("SUPER_ADMIN", "ADMIN", "STAFF");
+
 // Admin Dashboard & Analytics
-router.get("/dashboard", adminGetDashboardMetrics);
-router.get("/reports/profit", adminGetProfitReport);
+router.get("/dashboard", adminOrSuperAdmin, adminGetDashboardMetrics);
+router.get("/reports/profit", adminOrSuperAdmin, adminGetProfitReport);
 
 // Admin security & store settings
-router.post("/change-password", validateBody(changePasswordSchema), changePassword);
-router.get("/settings", adminGetStoreSettings);
-router.put("/settings", validateBody(updateStoreSettingsSchema), adminUpdateStoreSettings);
-router.patch("/settings/hero-display", validateBody(updateHeroDisplaySchema), adminUpdateHeroDisplay);
+router.post("/change-password", anyStaffOrAdmin, validateBody(changePasswordSchema), changePassword);
+router.get("/settings", superAdminOnly, adminGetStoreSettings);
+router.put("/settings", superAdminOnly, validateBody(updateStoreSettingsSchema), adminUpdateStoreSettings);
+router.patch("/settings/hero-display", superAdminOnly, validateBody(updateHeroDisplaySchema), adminUpdateHeroDisplay);
 
 // Newsletter Subscribers
-router.get("/newsletter", adminGetNewsletterSubscribers);
-router.get("/newsletter/export", adminExportNewsletterCsv);
-router.delete("/newsletter/:id", adminDeleteNewsletterSubscriber);
+router.get("/newsletter", adminOrSuperAdmin, adminGetNewsletterSubscribers);
+router.get("/newsletter/export", adminOrSuperAdmin, adminExportNewsletterCsv);
+router.delete("/newsletter/:id", adminOrSuperAdmin, adminDeleteNewsletterSubscriber);
 
 // Coupons & Promotions
-router.get("/coupons", adminGetCoupons);
-router.post("/coupons", validateBody(createCouponSchema), adminCreateCoupon);
-router.put("/coupons/:id", validateBody(updateCouponSchema), adminUpdateCoupon);
-router.delete("/coupons/:id", adminDeleteCoupon);
+router.get("/coupons", adminOrSuperAdmin, adminGetCoupons);
+router.post("/coupons", adminOrSuperAdmin, validateBody(createCouponSchema), adminCreateCoupon);
+router.put("/coupons/:id", adminOrSuperAdmin, validateBody(updateCouponSchema), adminUpdateCoupon);
+router.delete("/coupons/:id", adminOrSuperAdmin, adminDeleteCoupon);
 
 // Admin Accounts & Role Management
-router.get("/users", adminGetUsers);
-router.post("/users", validateBody(createAdminUserSchema), adminCreateUser);
-router.put("/users/:id", validateBody(updateAdminUserSchema), adminUpdateUser);
-router.delete("/users/:id", adminDeleteUser);
+router.get("/users", superAdminOnly, adminGetUsers);
+router.post("/users", superAdminOnly, validateBody(createAdminUserSchema), adminCreateUser);
+router.put("/users/:id", superAdminOnly, validateBody(updateAdminUserSchema), adminUpdateUser);
+router.delete("/users/:id", superAdminOnly, adminDeleteUser);
 
 // Image Uploads (up to 10 images at once)
-router.post("/upload", uploadMiddleware.array("images", 10) as any, adminUploadImages);
+router.post("/upload", adminOrSuperAdmin, uploadMiddleware.array("images", 10) as any, adminUploadImages);
 // Hero Media Upload (single image or video up to 50MB)
-router.post("/upload-media", mediaUploadMiddleware.single("media") as any, adminUploadHeroMedia);
+router.post("/upload-media", superAdminOnly, mediaUploadMiddleware.single("media") as any, adminUploadHeroMedia);
 
 // Category management
-router.get("/categories", adminGetCategories);
-router.post("/categories", validateBody(createCategorySchema), adminCreateCategory);
-router.put("/categories/reorder", validateBody(reorderCategoriesSchema), adminReorderCategories);
-router.get("/categories/:id", adminGetCategoryById);
-router.put("/categories/:id", validateBody(updateCategorySchema), adminUpdateCategory);
-router.delete("/categories/:id", adminDeleteCategory);
+router.get("/categories", adminOrSuperAdmin, adminGetCategories);
+router.post("/categories", adminOrSuperAdmin, validateBody(createCategorySchema), adminCreateCategory);
+router.put("/categories/reorder", adminOrSuperAdmin, validateBody(reorderCategoriesSchema), adminReorderCategories);
+router.get("/categories/:id", adminOrSuperAdmin, adminGetCategoryById);
+router.put("/categories/:id", adminOrSuperAdmin, validateBody(updateCategorySchema), adminUpdateCategory);
+router.delete("/categories/:id", adminOrSuperAdmin, adminDeleteCategory);
 
-// Product management
-router.get("/products", adminGetProducts);
-router.post("/products", adminCreateProduct);
-router.post("/products/bulk", adminBulkProductActions);
-router.get("/products/:id", adminGetProductById);
-router.put("/products/:id", adminUpdateProduct);
-router.delete("/products/:id", adminDeleteProduct);
-router.post("/products/:id/duplicate", adminDuplicateProduct);
+// Product management (STAFF: read-only stock & catalog consultation)
+router.get("/products", anyStaffOrAdmin, adminGetProducts);
+router.post("/products", adminOrSuperAdmin, adminCreateProduct);
+router.post("/products/bulk", adminOrSuperAdmin, adminBulkProductActions);
+router.get("/products/:id", anyStaffOrAdmin, adminGetProductById);
+router.put("/products/:id", adminOrSuperAdmin, adminUpdateProduct);
+router.delete("/products/:id", adminOrSuperAdmin, adminDeleteProduct);
+router.post("/products/:id/duplicate", adminOrSuperAdmin, adminDuplicateProduct);
 
 // Customer Review Moderation
-router.get("/reviews", adminGetReviews);
-router.put("/reviews/:id/approve", adminToggleApproveReview);
-router.delete("/reviews/:id", adminDeleteReview);
+router.get("/reviews", adminOrSuperAdmin, adminGetReviews);
+router.put("/reviews/:id/approve", adminOrSuperAdmin, adminToggleApproveReview);
+router.delete("/reviews/:id", adminOrSuperAdmin, adminDeleteReview);
 
-// Order Management
-router.get("/orders", adminGetOrders);
-router.get("/orders/:id", adminGetOrderById);
-router.put("/orders/:id/status", validateBody(updateOrderStatusSchema), adminUpdateOrderStatus);
-router.post("/orders/:id/cancel", adminCancelOrder);
-router.delete("/orders/:id", adminDeleteOrder);
+// Order Management (STAFF: read-only order consultation)
+router.get("/orders", anyStaffOrAdmin, adminGetOrders);
+router.get("/orders/:id", anyStaffOrAdmin, adminGetOrderById);
+router.put("/orders/:id/status", adminOrSuperAdmin, validateBody(updateOrderStatusSchema), adminUpdateOrderStatus);
+router.post("/orders/:id/cancel", adminOrSuperAdmin, adminCancelOrder);
+router.delete("/orders/:id", adminOrSuperAdmin, adminDeleteOrder);
 
 export default router;

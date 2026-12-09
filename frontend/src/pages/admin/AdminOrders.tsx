@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { api } from "../../api";
 import { Order, OrderStatus, AdminOrdersResponse } from "../../types";
+import { useAuth } from "../../context/AuthContext";
 import { useSettings } from "../../context/SettingsContext";
 import { useLanguage } from "../../context/LanguageContext";
 
@@ -86,6 +87,8 @@ const STATUS_LIST: OrderStatus[] = [
 ];
 
 export const AdminOrders: React.FC = () => {
+  const { admin } = useAuth();
+  const isReadOnly = admin?.role === "STAFF";
   const { formatPrice } = useSettings();
   const { t, language } = useLanguage();
   const statusLabel = (status: OrderStatus) => t(`admin.orders.statusLabels.${status}`);
@@ -228,9 +231,16 @@ export const AdminOrders: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-gray-900 tracking-tight flex items-center gap-2">
-            <ShoppingCart className="w-6 h-6 text-[#0077fe]" /> {t("admin.orders.title")}
-          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-black text-gray-900 tracking-tight flex items-center gap-2">
+              <ShoppingCart className="w-6 h-6 text-[#0077fe]" /> {t("admin.orders.title")}
+            </h1>
+            {isReadOnly && (
+              <span className="rounded-full border border-gray-200 bg-gray-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-700">
+                {t("admin.settings.roles.STAFF")}
+              </span>
+            )}
+          </div>
           <p className="text-xs text-gray-500 mt-1">
             {t("admin.orders.subtitle")}
           </p>
@@ -404,18 +414,26 @@ export const AdminOrders: React.FC = () => {
                       <Eye className="w-3.5 h-3.5 text-[#0077fe]" />
                     </button>
 
-                    <select
-                      value={order.status}
-                      onChange={(e) => handleUpdateStatus(order.id, e.target.value as OrderStatus)}
-                      disabled={actionLoading}
-                      className={`text-[11px] font-bold px-2.5 py-1 rounded-full border cursor-pointer focus:outline-none ${statusConf.bg} ${statusConf.color} ${statusConf.border}`}
-                    >
-                      {STATUS_LIST.map((st) => (
-                        <option key={st} value={st}>
-                          {statusLabel(st)}
-                        </option>
-                      ))}
-                    </select>
+                    {isReadOnly ? (
+                      <span
+                        className={`inline-flex items-center text-[11px] font-bold px-2.5 py-1 rounded-full border ${statusConf.bg} ${statusConf.color} ${statusConf.border}`}
+                      >
+                        {statusLabel(order.status)}
+                      </span>
+                    ) : (
+                      <select
+                        value={order.status}
+                        onChange={(e) => handleUpdateStatus(order.id, e.target.value as OrderStatus)}
+                        disabled={actionLoading}
+                        className={`text-[11px] font-bold px-2.5 py-1 rounded-full border cursor-pointer focus:outline-none ${statusConf.bg} ${statusConf.color} ${statusConf.border}`}
+                      >
+                        {STATUS_LIST.map((st) => (
+                          <option key={st} value={st}>
+                            {statusLabel(st)}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </div>
 
                   <div className="flex items-start justify-between gap-2">
@@ -462,7 +480,7 @@ export const AdminOrders: React.FC = () => {
                       >
                         <Eye className="w-4 h-4" />
                       </button>
-                      {order.status !== "CANCELLED" && (
+                      {!isReadOnly && order.status !== "CANCELLED" && (
                         <button
                           type="button"
                           onClick={() => setOrderToCancel(order)}
@@ -472,14 +490,16 @@ export const AdminOrders: React.FC = () => {
                           <XCircle className="w-4 h-4" />
                         </button>
                       )}
-                      <button
-                        type="button"
-                        onClick={() => setOrderToDelete(order)}
-                        className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition"
-                        title={t("admin.orders.deleteOrderTooltip")}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      {!isReadOnly && (
+                        <button
+                          type="button"
+                          onClick={() => setOrderToDelete(order)}
+                          className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition"
+                          title={t("admin.orders.deleteOrderTooltip")}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -580,22 +600,30 @@ export const AdminOrders: React.FC = () => {
 
                       {/* Status Selector Badge */}
                       <td className="py-3.5 px-4">
-                        <div className="relative inline-block">
-                          <select
-                            value={order.status}
-                            onChange={(e) =>
-                              handleUpdateStatus(order.id, e.target.value as OrderStatus)
-                            }
-                            disabled={actionLoading}
-                            className={`text-xs font-bold px-2.5 py-1 rounded-full border appearance-none pe-6 cursor-pointer focus:outline-none ${statusConf.bg} ${statusConf.color} ${statusConf.border}`}
+                        {isReadOnly ? (
+                          <span
+                            className={`inline-flex items-center text-xs font-bold px-2.5 py-1 rounded-full border ${statusConf.bg} ${statusConf.color} ${statusConf.border}`}
                           >
-                            {STATUS_LIST.map((st) => (
-                              <option key={st} value={st}>
-                                {statusLabel(st)}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
+                            {statusLabel(order.status)}
+                          </span>
+                        ) : (
+                          <div className="relative inline-block">
+                            <select
+                              value={order.status}
+                              onChange={(e) =>
+                                handleUpdateStatus(order.id, e.target.value as OrderStatus)
+                              }
+                              disabled={actionLoading}
+                              className={`text-xs font-bold px-2.5 py-1 rounded-full border appearance-none pe-6 cursor-pointer focus:outline-none ${statusConf.bg} ${statusConf.color} ${statusConf.border}`}
+                            >
+                              {STATUS_LIST.map((st) => (
+                                <option key={st} value={st}>
+                                  {statusLabel(st)}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        )}
                       </td>
 
                       {/* Date */}
@@ -627,7 +655,7 @@ export const AdminOrders: React.FC = () => {
                             <Eye className="w-4 h-4" />
                           </button>
 
-                          {order.status !== "CANCELLED" && (
+                          {!isReadOnly && order.status !== "CANCELLED" && (
                             <button
                               type="button"
                               onClick={() => setOrderToCancel(order)}
@@ -638,14 +666,16 @@ export const AdminOrders: React.FC = () => {
                             </button>
                           )}
 
-                          <button
-                            type="button"
-                            onClick={() => setOrderToDelete(order)}
-                            className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition"
-                            title={t("admin.orders.deleteOrderTooltip")}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          {!isReadOnly && (
+                            <button
+                              type="button"
+                              onClick={() => setOrderToDelete(order)}
+                              className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition"
+                              title={t("admin.orders.deleteOrderTooltip")}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -736,20 +766,34 @@ export const AdminOrders: React.FC = () => {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <select
-                    value={selectedOrder.status}
-                    onChange={(e) =>
-                      handleUpdateStatus(selectedOrder.id, e.target.value as OrderStatus)
-                    }
-                    disabled={actionLoading}
-                    className="text-xs font-bold px-3 py-2 rounded-lg border border-gray-300 bg-white focus:outline-none focus:border-[#0077fe]"
-                  >
-                    {STATUS_LIST.map((st) => (
-                      <option key={st} value={st}>
-                        {statusLabel(st)}
-                      </option>
-                    ))}
-                  </select>
+                  {isReadOnly ? (
+                    <span
+                      className={`text-xs font-bold px-3 py-1.5 rounded-lg border ${
+                        (STATUS_CONFIG[selectedOrder.status] || STATUS_CONFIG.PENDING).bg
+                      } ${
+                        (STATUS_CONFIG[selectedOrder.status] || STATUS_CONFIG.PENDING).color
+                      } ${
+                        (STATUS_CONFIG[selectedOrder.status] || STATUS_CONFIG.PENDING).border
+                      }`}
+                    >
+                      {statusLabel(selectedOrder.status)}
+                    </span>
+                  ) : (
+                    <select
+                      value={selectedOrder.status}
+                      onChange={(e) =>
+                        handleUpdateStatus(selectedOrder.id, e.target.value as OrderStatus)
+                      }
+                      disabled={actionLoading}
+                      className="text-xs font-bold px-3 py-2 rounded-lg border border-gray-300 bg-white focus:outline-none focus:border-[#0077fe]"
+                    >
+                      {STATUS_LIST.map((st) => (
+                        <option key={st} value={st}>
+                          {statusLabel(st)}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
               </div>
 

@@ -26,6 +26,7 @@ interface AdminNavItem {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   to?: string;
+  roles: string[];
 }
 
 export const AdminLayout: React.FC = () => {
@@ -37,15 +38,22 @@ export const AdminLayout: React.FC = () => {
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
 
-  const navigation: AdminNavItem[] = [
-    { label: t("admin.layout.nav.overview"), icon: LayoutDashboard, to: "/admin" },
-    { label: t("admin.layout.nav.categories"), icon: Tags, to: "/admin/categories" },
-    { label: t("admin.layout.nav.products"), icon: Package, to: "/admin/products" },
-    { label: t("admin.layout.nav.orders"), icon: ShoppingCart, to: "/admin/orders" },
-    { label: t("admin.layout.nav.coupons"), icon: Tag, to: "/admin/coupons" },
-    { label: t("admin.layout.nav.newsletter"), icon: Mail, to: "/admin/newsletter" },
-    { label: t("admin.layout.nav.settings"), icon: Settings, to: "/admin/settings" }
+  const role = admin?.role ?? "STAFF";
+  const allNavigation: AdminNavItem[] = [
+    { label: t("admin.layout.nav.overview"), icon: LayoutDashboard, to: "/admin", roles: ["SUPER_ADMIN", "ADMIN"] },
+    { label: t("admin.layout.nav.categories"), icon: Tags, to: "/admin/categories", roles: ["SUPER_ADMIN", "ADMIN"] },
+    { label: t("admin.layout.nav.products"), icon: Package, to: "/admin/products", roles: ["SUPER_ADMIN", "ADMIN", "STAFF"] },
+    { label: t("admin.layout.nav.orders"), icon: ShoppingCart, to: "/admin/orders", roles: ["SUPER_ADMIN", "ADMIN", "STAFF"] },
+    { label: t("admin.layout.nav.coupons"), icon: Tag, to: "/admin/coupons", roles: ["SUPER_ADMIN", "ADMIN"] },
+    { label: t("admin.layout.nav.newsletter"), icon: Mail, to: "/admin/newsletter", roles: ["SUPER_ADMIN", "ADMIN"] },
+    {
+      label: role === "SUPER_ADMIN" ? t("admin.layout.nav.settings") : t("admin.settings.tabSecurity"),
+      icon: role === "SUPER_ADMIN" ? Settings : ShieldCheck,
+      to: "/admin/settings",
+      roles: ["SUPER_ADMIN", "ADMIN", "STAFF"]
+    }
   ];
+  const navigation = allNavigation.filter((item) => item.roles.includes(role));
 
   const pageTitle = location.pathname.startsWith("/admin/settings")
     ? t("admin.layout.titles.settings")

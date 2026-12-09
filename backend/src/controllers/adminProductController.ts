@@ -15,6 +15,17 @@ import { createPaginationEnvelope } from "../utils/pagination.js";
 import { persistUploadedFile } from "../middleware/upload.js";
 import { setHeroProductId, clearHeroProductIdIfMatches } from "./settingsController.js";
 
+function omitCostFieldsForStaff<T extends { costPrice?: unknown; supplier?: unknown }>(
+  product: T,
+  role?: string
+): T | Omit<T, "costPrice" | "supplier"> {
+  if (role !== "STAFF") {
+    return product;
+  }
+  const { costPrice: _costPrice, supplier: _supplier, ...rest } = product;
+  return rest;
+}
+
 /**
  * GET /api/admin/products
  * List products with search, filtering, sorting, pagination, and KPI counts.
@@ -110,12 +121,15 @@ export async function adminGetProducts(req: Request, res: Response): Promise<voi
       prisma.product.count({ where: { isArchived: false, stock: { lte: 0 } } })
     ]);
 
-    const envelope = createPaginationEnvelope(products, total, page, limit);
+    const visibleProducts = products.map((product) =>
+      omitCostFieldsForStaff(product, req.admin?.role)
+    );
+    const envelope = createPaginationEnvelope(visibleProducts, total, page, limit);
 
     res.json({
       success: true,
-      data: products,
-      products,
+      data: visibleProducts,
+      products: visibleProducts,
       page: envelope.page,
       pageSize: envelope.pageSize,
       total: envelope.total,
@@ -168,7 +182,9 @@ export async function adminGetProductById(req: Request, res: Response): Promise<
       return;
     }
 
-    res.json({ success: true, product, data: product });
+    const visibleProduct = omitCostFieldsForStaff(product, req.admin?.role);
+
+    res.json({ success: true, product: visibleProduct, data: visibleProduct });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Failed to fetch product";
     console.error("adminGetProductById error:", error);
